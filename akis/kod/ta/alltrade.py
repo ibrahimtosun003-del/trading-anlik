@@ -398,6 +398,14 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
         gerek = dict.fromkeys([(x["m"], x["s"]) for x in d["L"] if not x.get("geri") or not x.get("c")] + [(x["m"], x["s"]) for x in yaz["iyi"]])
         with open(cikti.replace(".json", "-mum.json"), "w", encoding="utf-8") as f:
             json.dump({"%s:%s" % k: [[int(m["t"])] + [float("%.5g" % m[a]) for a in "ohlc"] for m in V[k][-60:]] for k in gerek if k in V}, f, separators=(",", ":"))
+        # sayfada geriye kaydırınca görünen kapanmış saatlik mumlar; varlık başına bir dosya, yalnızca açılan grafik indirir
+        uz = os.path.join(os.path.dirname(cikti) or ".", "uzun")
+        os.makedirs(uz, exist_ok=True)
+        for k in gerek:
+            if k in V:
+                y = json.dumps([[int(m["t"])] + [float("%.5g" % m[a]) for a in "ohlc"] for m in V[k][-400:] if m["t"] + SAAT <= simdi], separators=(",", ":"))
+                with open(os.path.join(uz, "%s-%s.json" % k), "w", encoding="utf-8") as f:
+                    f.write(y)
         gec = cikti + ".yeni"
         with open(gec, "w", encoding="utf-8") as f:
             json.dump(yaz, f, ensure_ascii=False, separators=(",", ":"))
