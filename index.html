@@ -472,7 +472,7 @@ const aAd=(m,s)=>e(aK[m]?.adlar?.[s]||s);
 function aBist(){if(window.BIST_URL&&aK.bist)bAl('ozet').then(j=>{for(const k of aK.bist.kategoriler)for(const x of k.hisse){const f=j.f[x.s];if(f&&f[2]>=(x.ft||0)){x.son=f[0];x.deg=f[1];x.ft=f[2]}}}).catch(()=>{})}
 // En yeni bilinen fiyat: canlı ya da saatlik kayıt, hangisi daha yeniyse
 function aFiyat(m,s){const x=aHis(m,s),y=A.fiyat[m+':'+s];return x?.son&&(!y||(x.ft||0)>=y[1])?[x.son,x.ft]:y||null}
-function kasa({t0,durus,elle,ilk={},tp={},yari={}},simdi){
+function kasa({t0,durus,elle,ilk={},tp={},yari={},sl={}},simdi){
   // ilk: düğmeye basıldığı anda, o günün hâlâ geçerli fırsatlarından o anki fiyatla alınanlar
   const L=A.L.map(x=>ilk[x.id]?{...x,...ilk[x.id]}:x).sort((a,b)=>a.t-b.t||b.guc-a.guc);
   let nakit=300;const acik=[],biten=[];
@@ -480,13 +480,17 @@ function kasa({t0,durus,elle,ilk={},tp={},yari={}},simdi){
   for(const x of L){if(x.t<t0||!x.g||x.gt>simdi)continue;if(durus.some(d=>x.t>=d[0]&&x.t<(d[1]??1/0)))continue;kapat(x.gt);
     if(new Set(acik.map(p=>p.x.id)).size>=3||acik.some(p=>p.x.s===x.s&&p.x.m===x.m||x.n&&p.x.n))continue;
     const oz=nakit+acik.reduce((a,p)=>a+p.tutar,0),[a,b]=A.masraf[x.m],f=x.g/(x.kg||1);let q=(Math.min(nakit,oz/3)-b)/(f*(1+a));if(x.m==='bist')q=Math.floor(q);if(!(q>0)||q*f<5)continue;
-    const el=elle[x.id];let c=x.c&&x.c.t<=simdi?x.c:null;if(el&&(!c||el.t<c.t))c={n:'sen sattın',...el};
+    const sv=sl[x.id];let c=x.c&&x.c.t<=simdi?x.c:null;
+    // kişinin kendi stopu: konduğu andan sonra kuralın stopunun yerine geçer
+    if(sv){if(c&&c.n==='zarar noktası'&&c.t>sv.s)c=x.z&&x.z.t<=simdi?x.z:null;const h=x.h?.find(a=>a[0]+3600>Math.max(sv.s,x.gt)&&(a[0]>=Math.max(sv.s,x.gt)?a[3]<=sv.f:a[2]<=sv.f));
+      if(h&&(!c||h[0]+3600<=c.t))c={t:Math.max(sv.s+1,Math.min(h[0]+3600,simdi)),f:h[0]>=Math.max(sv.s,x.gt)?Math.min(sv.f,h[4]):h[2],k:x.m==='bist'?A.kur:1,n:'zarar noktası'}}
+    const el=elle[x.id];if(el&&(!c||el.t<c.t))c={n:'sen sattın',...el};
     // hd.f2 varsa yarısı f'de, kalanı f2'de satılır; satılmış yarı `yari` kaydında kalır
     const hd=tp[x.id],vur=v=>{const h=hd&&x.h?.find(a=>a[0]>=Math.max(hd.s,x.gt)&&a[1]>=v);return h&&(!c||h[0]+3600<c.t)?{t:Math.min(h[0]+3600,simdi),f:v,k:x.m==='bist'?A.kur:1,n:'TP'}:null};
     const q1=aYari(x.m,q);let y=q1?yari[x.id]||(hd?.f2?vur(hd.f):null):null;if(y&&c&&y.t>c.t)y=null;
     c=(hd&&vur(hd.f2&&q1?hd.f2:hd.f))||c;
-    const p={x,q,tutar:q*f*(1+a)+b,c};nakit-=p.tutar;
-    if(y){const g=p.tutar*q1/q;acik.push({x,q:q1,tutar:g,c:{...y,n:'TP'},yarim:1,ilkY:1});p.q=q-q1;p.tutar-=g;p.yarim=1}acik.push(p)}
+    const p={x,q,tutar:q*f*(1+a)+b,c,st:sv?sv.f:x.st>=1?Math.round(x.st*100)/100:x.st};nakit-=p.tutar;
+    if(y){const g=p.tutar*q1/q;acik.push({x,st:p.st,q:q1,tutar:g,c:{...y,n:'TP'},yarim:1,ilkY:1});p.q=q-q1;p.tutar-=g;p.yarim=1}acik.push(p)}
   kapat(simdi);return{nakit,acik,biten}}
 function aDeger(p){let f=aFiyat(p.x.m,p.x.s);const[a,b]=A.masraf[p.x.m];if(!f||f[1]<p.x.gt)f=[p.x.g,p.x.gt];return{d:p.q*f[0]/(p.x.m==='bist'?A.kur:1)*(1-a)-b,f:f[0],t:f[1]}}
 // Kâr noktaları stop uzaklığının 1 ve 2 katı yukarıdadır
@@ -510,23 +514,41 @@ const aBas=(id,ic,stil='')=>`<button class="at" data-at="ac" data-id="${e(id)}" 
 // Açık grafik her yenilemede yeniden çizilir
 function aBagla(){const v=$('.ag');if(!v)return;if(!aMum||aMum.an!==A.an){aMumAl().then(()=>{if(v.isConnected)aBagla()});if(!aMum)return}
   const K=aOku(),p=K&&(h=>[...h.acik,...h.biten].find(p=>p.x.id===aAc))(kasa(K,aSim())),up='var(--up)',dn='var(--down)';
-  if(p){const t=aTp(p.x);aGrafik(v,p.x.m,p.x.s,p.c?[['Alış',p.x.g,'var(--ink)'],['Satış',p.c.f,p.kz<0?dn:up]]:[['TP2',t[1],up],['TP1',t[0],up],['Alış',p.x.g,'var(--ink)'],['Stop',p.x.st,dn]],p.x.gt,p.c);return}
+  if(p){let t=aTp(p.x);const ht=K.tp?.[p.x.id];if(ht?.no===5&&!p.c){aGrafik(v,p.x.m,p.x.s,[['TP',ht.f,up],['Alış',p.x.g,'var(--ink)'],['Stop',p.st,p.st>p.x.g?up:dn]],p.x.gt);return}aGrafik(v,p.x.m,p.x.s,p.c?[['Alış',p.x.g,'var(--ink)'],['Satış',p.c.f,p.kz<0?dn:up]]:[['TP2',t[1],up],['TP1',t[0],up],['Alış',p.x.g,'var(--ink)'],['Stop',p.st,p.st>p.x.g?up:dn]],p.x.gt,p.c);return}
   const x=A.iyi.find(x=>x.m+':'+x.s===aAc);if(x)aGrafik(v,x.m,x.s,[['Alış eşiği',x.esik,'var(--ink)'],['Stop',x.esik*(1-.025*x.atr),dn]])}
 // Sayfa açıkken canlı fiyat seçilen kâr noktasına değerse hemen satar
-function aTpBak(){const K=aOku();if(!K?.tp)return;let d=0;const H=kasa(K,aSim());K.yari??={};
+function aTpBak(){const K=aOku();if(!K?.tp&&!K?.sl)return;let d=0;K.tp??={};const H=kasa(K,aSim());K.yari??={};
   for(const p of H.biten)if(p.ilkY&&!K.yari[p.x.id]&&K.tp[p.x.id]?.f===p.c.f){K.yari[p.x.id]={t:p.c.t,f:p.c.f,k:p.c.k};d=1}
-  for(const p of H.acik){const i=p.x.id,h=K.tp[i],f=h&&aFiyat(p.x.m,p.x.s);if(!f||f[1]<h.s)continue;const sat=v=>({t:aSim(),f:v,k:p.x.m==='bist'?A.kur:1}),iki=h.f2&&(p.yarim||aYari(p.x.m,p.q));
+  for(const p of H.acik){const i=p.x.id,h=K.tp[i],sv=K.sl?.[i],f=(h||sv)&&aFiyat(p.x.m,p.x.s);if(!f)continue;const sat=v=>({t:aSim(),f:v,k:p.x.m==='bist'?A.kur:1});
+    if(sv&&f[1]>=sv.s&&f[0]<=sv.f){K.elle[i]={...sat(f[0]),n:'zarar noktası'};d=1;continue}if(!h||f[1]<h.s)continue;const iki=h.f2&&(p.yarim||aYari(p.x.m,p.q));
     if(iki&&!K.yari[i]&&f[0]>=h.f){K.yari[i]=sat(h.f);d=1}const son=iki?h.f2:h.f;if(f[0]>=son){K.elle[i]={...sat(son),n:'TP'};d=1}}if(d)aYaz(K)}
+// Neden aldı? Karar anında yazılmış rakamlarla
+function aNeden(p){const x=p.x,n=x.ne,ad={bist:'BIST',abd:'ABD borsası',kripto:'Kripto piyasası'}[x.m],tur=x.m==='kripto'?'Coin':'Hisse',L=[];if(!n)return'';
+  if(n.e!=null)L.push(`<b>Piyasa uygundu.</b> ${ad} yükselişteydi: ${e(A.piyasa[x.m]?.ad||'endeks')}, 50 günlük ortalamasının %${nf(Math.abs(n.e),1)} ${n.e<0?'altındaydı':'üstündeydi'}.`);
+  if(x.n){L.push(`<b>Yeni haberi çıktı.</b> ${aHab(x.n)}`);L.push(`<b>Fiyat habere tepki verdi.</b> Önceki kapanışa göre %${nf((n.f/n.onc-1)*100,1)} yükseldi. Normal bir günde yaklaşık %${nf(x.atr*100,1)} oynuyor.`)}
+  else{L.push(`<b>${tur} yükselişteydi.</b> 20 günde %${nf(Math.abs(n.d20),1)} ${n.d20<0?'düşmüştü':'yükselmişti'}.`);L.push(`<b>Tepesini aştı.</b> Saat ${hm(A.L.find(y=>y.id===x.id)?.t||x.t)} itibarıyla ${pf(n.f)} oldu, önceki 20 günün en yüksek fiyatı ${pf(n.tepe)} idi.`);L.push(`<b>Güçlüler arasındaydı.</b> O saatte şartları geçenlerden, oynaklığına göre en çok yükselen ilk 3 içindeydi.`)}
+  return`<h3 style="margin-top:16px;font-size:inherit">Neden aldı?</h3><ul class="k" style="margin:6px 0 0;padding-inline-start:18px;display:grid;gap:6px;max-width:62ch">${L.map(a=>`<li>${a}</li>`).join('')}</ul><p class="s k" style="margin-top:6px">Bunlar yükselişin sürebileceğine işaret, garanti değil.</p>`}
+// Kişinin kendi TP ve SL fiyatı. aGir: açık giriş alanı {id, t:1 TP | 2 SL, d: yazılan, u: uyarı}
+let aGir=null;const aSayi=(v,yakin)=>{v=v.trim().replace(/\s|TL|\$/gi,'');if(!/^\d[\d.,]*$/.test(v))return NaN;const c=[];if(v.includes(','))c.push(+v.replace(/\./g,'').replace(',','.'));else{c.push(+v);if(/^\d{1,3}(\.\d{3})+$/.test(v))c.push(+v.replace(/\./g,''))}return c.filter(x=>x>0).sort((a,b)=>Math.abs(a-yakin)-Math.abs(b-yakin))[0]??NaN};
+const aOn=(p,v)=>{const[a,b]=A.masraf[p.x.m],d=p.q*v/(p.x.m==='bist'?A.kur:1)*(1-a)-b-p.tutar;return`${pf(v)} olunca satarsa ${d<0?'zarar':'kâr'}: yaklaşık ${us(Math.abs(d))} (%${nf(Math.abs(d/p.tutar*100),1)}).`};
+function aForm(K,p){if(aGir?.id!==p.x.id)return'';const tp=aGir.t===1,f=aDeger(p).f,v=aSayi(aGir.d,f),s=!tp&&K.sl?.[p.x.id];
+  return`<div class="say" style="margin-top:12px"><label for="agir"><b>${tp?'Hangi fiyata çıkınca satsın?':'Hangi fiyata inince satsın?'}</b></label><p class="s k" style="margin-top:4px">Şimdi ${pf(f)} ${PB[p.x.m]}. ${tp?`TP1 ${pf(aTp(p.x)[0])}, TP2 ${pf(aTp(p.x)[1])}.`:`Sistemin stopu ${pf(p.x.st)}.`}</p>
+<input id="agir" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${e(aGir.d)}" aria-describedby="agon" style="width:100%;box-sizing:border-box;margin-top:10px;padding:12px 14px;font:inherit;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"><p id="agon" role="status" class="k" style="margin-top:8px;min-height:1.4em">${aGir.u?`<span class="down">${e(aGir.u)}</span>`:v>0?aOn(p,v):''}</p>
+<p style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="kck" data-at="kaydet" data-id="${e(p.x.id)}">Kaydet</button><button class="kck" data-at="vazgec" data-id="${e(p.x.id)}">Vazgeç</button>${s?`<button class="kck" data-at="slsil" data-id="${e(p.x.id)}">Sistemin stopuna dön</button>`:''}</p></div>`}
+const aAcikP=id=>{const K=aOku();return K&&kasa(K,aSim()).acik.find(p=>p.x.id===id)};
+M.addEventListener('input',x=>{if(x.target.id!=='agir'||!aGir)return;aGir.d=x.target.value;aGir.u='';const p=aAcikP(aGir.id),n=$('#agon');if(p&&n){const v=aSayi(aGir.d,aDeger(p).f);n.textContent=v>0?aOn(p,v):''}});
+M.addEventListener('keydown',x=>{if(x.target.id==='agir'&&x.key==='Enter'){x.preventDefault();atTikla('kaydet',aGir.id)}});
 // TP1 seçilince TP2 sorusu; yarısı satıldıysa yalnızca kalanı için seçim
 function aTpSec(K,p){const i=e(p.x.id),h=K.tp?.[p.x.id],T=aTp(p.x),q1=aYari(p.x.m,p.q),L=q=>aLot(p.x.m,q),b=(no,ad,on)=>`<button data-at="tp" data-id="${i}" data-no="${no}" aria-pressed="${!!on}">${ad}</button>`;
-  if(p.yarim)return`<p class="k" style="margin-top:12px"><b class="up">Yarısı TP1'de satıldı.</b> Kalan ${L(p.q)} için:</p><div class="chips" role="group" aria-label="Kalanın kârda satışı" style="margin-top:6px">${b(0,'TP\'de satma',!h)}${b(2,"TP2'de sat",h)}</div>`;
-  return`<p class="s k" style="margin-top:12px">Kârda kendisi satsın mı?</p><div class="chips" role="group" aria-label="Kârda otomatik satış" style="margin-top:6px">${b(0,'Hayır',!h)}${b(1,"TP1'de sat",h&&(h.no===1))}${b(2,"TP2'de sat",h&&(h.no===2||h.f2))}</div>`+
+  const oz=h&&!(h.no===1),sl=K.sl?.[p.x.id],g=(t,ad,on)=>`<button data-at="gir" data-id="${i}" data-no="${t}" aria-pressed="${!!on}" aria-expanded="${aGir?.id===p.x.id&&aGir.t===t}">${ad}</button>`,iki=g(1,'TP belirle',oz)+g(2,'SL belirle',sl)+'</div>'+aForm(K,p)+(sl?`<p class="k" style="margin-top:10px">Stop senin seviyende: ${pf(sl.f)} olunca satılacak.</p>`:'');
+  if(p.yarim)return`<p class="k" style="margin-top:12px"><b class="up">Yarısı TP1'de satıldı.</b> Kalan ${L(p.q)}${h?` ${pf(h.f2||h.f)} olunca satılacak`:' için TP yok'}.</p><div class="chips" role="group" aria-label="Kalanın satışı" style="margin-top:6px">${b(0,'Hayır',!h)}${iki}`;
+  return`<p class="s k" style="margin-top:12px">Kârda kendisi satsın mı?</p><div class="chips" role="group" aria-label="Kârda otomatik satış" style="margin-top:6px">${b(0,'Hayır',!h)}${b(1,"TP1'de sat",h&&(h.no===1))}${iki}`+
   (h?.f2?`<p class="k" style="margin-top:10px">${L(q1)} ${pf(h.f)} olunca, kalan ${L(p.q-q1)} ${pf(h.f2)} olunca satılacak.</p>`
   :h?.no===1&&q1&&!h.tek?`<div class="say" role="status" style="margin-top:12px"><p><b>TP2'yi de eklemek ister misin?</b></p><p class="s k" style="margin-top:4px">Evet dersen ${L(q1)} TP1'de (${pf(T[0])}), kalan ${L(p.q-q1)} TP2'de (${pf(T[1])}) satılır.</p><p style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="kck" data-at="tp" data-id="${i}" data-no="3">Evet, ekle</button><button class="kck" data-at="tp" data-id="${i}" data-no="4">Hayır, hepsi TP1'de</button></p></div>`
   :h?`<p class="k" style="margin-top:10px">Hepsi ${pf(h.f)} olunca satılacak.</p>`:'')}
 const aKz=v=>`<b class="${v<0?'down':'up'}">${v<0?'-':'+'}${us(Math.abs(v))}</b>`,aZ=t=>`${gunSoz(t)} ${hm(t)}`;
 const aIsim=(m,s)=>`<p><b>${e(s)}</b> ${aAd(m,s)}</p>`;
-const aBit=p=>`<div class="at">${lg(p.x.s,p.x.m)}<div>${aIsim(p.x.m,p.x.s)}<p class="s k">${aLot(p.x.m,p.q)}, ${pf(p.x.g)} alış, ${pf(p.c.f)} satış</p><p class="s k">${aZ(p.x.gt)} - ${aZ(p.c.t)}. ${p.x.n?'Haber fırsatı. ':''}${p.c.n==='süre'?`${p.x.gun||20} gün doldu.`:p.c.n==='sen sattın'?'Sen sattın.':p.c.n==='TP'?`${p.yarim?`${p.ilkY?'Yarısını':'Kalanını'} k`:'K'}âr noktasında sattı.`:'Zarar noktasına indi.'}</p></div><div class="sag">${aKz(p.kz)}<p class="s k">${isaret(p.kz/p.tutar*100)}</p></div></div>`;
+const aBit=p=>`<div class="at">${lg(p.x.s,p.x.m)}<div>${aIsim(p.x.m,p.x.s)}<p class="s k">${aLot(p.x.m,p.q)}, ${pf(p.x.g)} alış, ${pf(p.c.f)} satış</p><p class="s k">${aZ(p.x.gt)} - ${aZ(p.c.t)}. ${p.x.n?'Haber fırsatı. ':''}${p.c.n==='süre'?`${p.x.gun||20} gün doldu.`:p.c.n==='sen sattın'?'Sen sattın.':p.c.n==='TP'?`${p.yarim?`${p.ilkY?'Yarısını':'Kalanını'} k`:'K'}âr noktasında sattı.`:p.kz>0?'Stop fiyatında kârla sattı.':'Stop fiyatına indi.'}</p></div><div class="sag">${aKz(p.kz)}<p class="s k">${isaret(p.kz/p.tutar*100)}</p></div></div>`;
 const aOzet=B=>{const k=B.filter(p=>p.kz>0),t=B.reduce((a,p)=>a+p.kz,0);return`<div class="three"><div>İşlem<b>${B.length}</b></div><div>Kazanan<b>${k.length}</b></div><div>Toplam<b class="uz ${t<0?'down':'up'}">${t<0?'-':'+'}${us(Math.abs(t))}</b></div></div>`};
 function aIc(){const K=aOku(),n=aSim(),H=K&&kasa(K,n),dur=K&&K.durus.at(-1)&&K.durus.at(-1)[1]==null;let top=300,L=[];
   if(H){L=H.acik.map(p=>[p,aDeger(p)]);top=H.nakit+L.reduce((a,x)=>a+x[1].d,0)}
@@ -538,10 +560,10 @@ function aIc(){const K=aOku(),n=aSim(),H=K&&kasa(K,n),dur=K&&K.durus.at(-1)&&K.d
 <button class="algo${K&&!dur?' dur':''}" data-at="${!K?'basla':dur?'devam':'dur'}">${!K?'Full Algo Trade başlat':dur?'Devam et':'Full Algo Trade açık. Durdur'}</button>
 <p class="s" style="margin-top:12px">${!K?'Basınca bugünün hâlâ geçerli fırsatlarını hemen alır, sonrakileri de kendisi alıp satar.':dur?'Yeni alım yapmıyor. Açık işlemler zarar noktasını ve süresini beklemeye devam ediyor.':`${H.acik.length} / 3 işlem açık. ${H.acik.length<3?'Yeni fırsat bekliyor.':'Biri kapanınca yenisini alır.'}`}<br>Son tarama ${aZ(A.an)}. ${window.BIST_URL?'Birkaç dakikada bir tarar, gece ve hafta sonu da.':'Bu sayfada saatte bir yenilenir.'}</p></div></div>
 ${K?`<section class="w"><h2>Açık işlemler</h2>${L.map(([p,v])=>`${aBas(p.x.id,`${lg(p.x.s,p.x.m)}<div>${aIsim(p.x.m,p.x.s)}<p class="s k">${PAD[p.x.m]}, <b>${aLot(p.x.m,p.q)}</b>, ${us(p.tutar)}</p></div><div class="sag">${aKz(v.d-p.tutar)}<p class="s k">${aAc===p.x.id?'Grafiği kapat':'Grafiği aç'}</p></div>`,'border:0;padding-bottom:6px')}${aAc===p.x.id?aKutu(p.x.s+' grafiği: alış, TP ve stop çizgileri'):''}
-<div class="three" style="margin-top:0"><div>Alış<b class="uz">${pf(p.x.g)}</b></div><div>Şimdi<b class="uz">${pf(v.f)}</b></div><div>Zararda çık<b class="uz down">${pf(p.x.st)}</b></div></div>
-<div class="three" style="grid-template-columns:1fr 1fr"><div>TP1<b class="uz up">${pf(aTp(p.x)[0])}</b></div><div>TP2<b class="uz up">${pf(aTp(p.x)[1])}</b></div></div>${v.f&&v.f<=p.x.st?'<p class="k wait">Zarar noktasına indi. Satış sonraki taramada işlenir.</p>':''}
+<div class="three" style="margin-top:0"><div>Alış<b class="uz">${pf(p.x.g)}</b></div><div>Şimdi<b class="uz">${pf(v.f)}</b></div><div>${p.st>p.x.g?'Stop':'Zararda çık'}<b class="uz ${p.st>p.x.g?'up':'down'}">${pf(p.st)}</b></div></div>
+<div class="three" style="grid-template-columns:1fr 1fr"><div>TP1<b class="uz up">${pf(aTp(p.x)[0])}</b></div><div>TP2<b class="uz up">${pf(aTp(p.x)[1])}</b></div></div>${v.f&&v.f<=p.st?'<p class="k wait">Zarar noktasına indi. Satış sonraki taramada işlenir.</p>':''}
 ${aTpSec(K,p)}
-<p class="s k" style="margin-top:8px">${aZ(p.x.gt)} alındı${p.x.n?`, haber fırsatı. En geç ${p.x.gun} işlem gününde satar.`:'.'}</p>${p.x.n?`<p class="k">${aHab(p.x.n)}</p>`:''}<p style="margin:10px 0 18px">${v.f?`<button class="kck" data-at="sat" data-id="${e(p.x.id)}">${aOnay===p.x.id?'Emin misin? Satmak için yine dokun':'Şimdi sat'}</button>`:''}</p>`).join('')||`<p class="s" style="margin-top:6px">Henüz açık işlem yok. ${uy.length?`Şu an yalnızca ${uy.map(k=>PAD[k]).join(' ve ')} alıma uygun.`:'Üç piyasa da şu an alıma uygun değil, nakitte bekliyor.'}</p>`}${bekleyen.map(x=>`<p class="k">${lg(x.s,x.m)}<b>${e(x.s)}</b> sırada, ${x.n?'haber fırsatı. Yeni fiyat gelince':'piyasanın sonraki açılış fiyatından'} alınacak.</p>`).join('')}</section>
+<p class="s k" style="margin-top:8px">${aZ(p.x.gt)} alındı${p.x.n?`, haber fırsatı. En geç ${p.x.gun} işlem gününde satar.`:'.'}</p>${p.x.n&&!p.x.ne?`<p class="k">${aHab(p.x.n)}</p>`:''}${aNeden(p)}<p style="margin:10px 0 18px">${v.f?`<button class="kck" data-at="sat" data-id="${e(p.x.id)}">${aOnay===p.x.id?'Emin misin? Satmak için yine dokun':'Şimdi sat'}</button>`:''}</p>`).join('')||`<p class="s" style="margin-top:6px">Henüz açık işlem yok. ${uy.length?`Şu an yalnızca ${uy.map(k=>PAD[k]).join(' ve ')} alıma uygun.`:'Üç piyasa da şu an alıma uygun değil, nakitte bekliyor.'}</p>`}${bekleyen.map(x=>{const h=x.t+(x.m==='bist'?960:0);return`<div class="at">${lg(x.s,x.m)}<div>${aIsim(x.m,x.s)}<p class="k">${x.n?`Sırada. <b>Haberi çıktı, yeni haber beklemiyor.</b>`:'Sırada. Son 20 günün tepesini aştı.'}</p>${x.n?`<p class="k">${aHab(x.n)}</p>`:''}<p class="s k">${!x.n?'Piyasanın sonraki açılış fiyatından alınacak.':x.m==='bist'?`BIST fiyatı 15 dakika geç geliyor. ${h>n?`${hm(h)} civarı`:'Birazdan'}, gelen ilk fiyattan alınacak.`:'Birazdan, gelen ilk fiyattan alınacak.'}</p></div></div>`}).join('')}</section>
 <section class="w"><h2>Geçmiş işlemler</h2>${H.biten.length?aOzet(H.biten)+[...H.biten].reverse().map(aBit).join(''):'<p class="s" style="margin-top:6px">Kapanan işlem olunca burada kârı ve zararıyla görünür.</p>'}</section>`:''}
 <section class="w"><h2>Piyasa şartları</h2>${['bist','abd','kripto'].filter(k=>A.piyasa[k]).map(k=>{const q=A.piyasa[k];return`<p class="yn"><span><b>${PAD[k]}</b><br><span class="s k">${e(q.ad)}, 50 günlük ortalamasının ${Math.abs(q.fark)<.05?'hemen':'%'+nf(Math.abs(q.fark),1)} ${q.uygun?'üstünde':'altında'}</span></span><b class="${q.uygun?'up':'wait'}">${q.uygun?'Uygun':'Bekle'}</b></p>`}).join('')}
 ${(()=>{const N=A.L.filter(x=>x.n&&x.t>n-3*86400).sort((a,b)=>b.t-a.t||b.guc-a.guc),al=x=>H&&[...H.acik,...H.biten].some(p=>p.x.id===x.id);return`<h2 style="margin-top:28px">Haber fırsatları</h2><p class="s k">Yeni haberi çıkan ve fiyatı normal bir günden fazla yükselenler. Son 3 gün.</p>${N.slice(0,6).map(x=>`<div class="at">${lg(x.s,x.m)}<div>${aIsim(x.m,x.s)}<p class="k">${aHab(x.n)}</p></div><div class="sag"><b class="${al(x)?'up':'s'}">${al(x)?'Alındı':x.c?'Kapandı':x.g?'Alınmadı':'Bekliyor'}</b></div></div>`).join('')||'<p style="margin-top:8px">Şu an yok.</p>'}<p class="s k" style="margin-top:8px">Kasada aynı anda en çok 1 haber işlemi olur.</p>`})()}
@@ -553,7 +575,7 @@ ${dt('Geçmiş denemenin ayrıntısı',`<p style="max-width:62ch">${g.deneme} fa
 ${(()=>{const t=Math.min(...A.L.map(x=>x.t)),h=kasa({t0:t,durus:[],elle:{}},n);return dt('Son 100 günde açık olsaydı',`<p class="s k">Geriye dönük deneme, senin kasan değil. ${dm(t)} tarihinden beri.</p>${aOzet(h.biten)}${[...h.biten].reverse().slice(0,15).map(aBit).join('')}`)})()}
 ${K?dt('Kasayı sıfırla',`<p class="s">Bütün geçmiş silinir, 300 $ ile baştan başlar.</p><p style="margin-top:10px"><button class="kck" data-at="sil">${aOnay==='sil'?'Emin misin? Silmek için yine dokun':'Sıfırla'}</button></p>`):''}<p class="s k" style="margin-top:14px">Kasa bu telefonun tarayıcısında saklanır.</p></section>`}
 let aSonH='',aDok=0;addEventListener('pointerdown',()=>{aDok=Date.now()},{passive:true});
-function atCiz(oto){if(location.hash==='#alltrade'&&A&&!document.hidden){aTpBak();const yeni=aIc();if(oto===1&&(yeni===aSonH||Date.now()-aDok<700)){if(aAc)aBagla();return}aSonH=yeni;const o=[...M.querySelectorAll('details')].map(x=>x.open),y=scrollY;M.innerHTML=yeni;M.querySelectorAll('details').forEach((x,i)=>{if(o[i])x.open=true});aBagla();scrollTo(0,y)}}
+function atCiz(oto){if(location.hash==='#alltrade'&&A&&!document.hidden){aTpBak();if(aGir&&!aAcikP(aGir.id))aGir=null;if(oto===1&&aGir)return;const yeni=aIc();if(oto===1&&(yeni===aSonH||Date.now()-aDok<700)){if(aAc)aBagla();return}aSonH=yeni;const o=[...M.querySelectorAll('details')].map(x=>x.open),y=scrollY;M.innerHTML=yeni;M.querySelectorAll('details').forEach((x,i)=>{if(o[i])x.open=true});aBagla();scrollTo(0,y)}}
 V.alltrade=()=>{if(A){M.innerHTML=aIc();aBagla();return}M.innerHTML='<div class="hero"><div class="w"><h1>All Trade</h1><p class="s">Üç piyasa yükleniyor…</p></div></div>';aAl().then(()=>atCiz()).catch(()=>{if(location.hash==='#alltrade')M.innerHTML='<div class="hero"><div class="w"><h1>All Trade açılamadı</h1><p class="s">Sayfayı yenile. Sürerse sohbette bana yaz.</p></div></div>'})};
 const aBu=()=>location.hash==='#alltrade'||location.hash==='#kz'&&kay==='at';
 setInterval(()=>{if(!aBu()||!A||document.hidden)return;if(Date.now()-A.al>6e4){A.al=Date.now();aAl().catch(()=>{})}location.hash==='#kz'?kzCiz(1):atCiz(1)},2000);setInterval(()=>{if(aBu()&&A)aBist()},45000);
@@ -580,6 +602,12 @@ function aIlk(n){const c={};for(const x of A.L.filter(x=>x.g&&!x.c&&x.t>n-(x.n?7
   c[x.id]={s:x.s,t:n,...(x.n?{h:1}:{}),g:f[0],gt:n,kg:x.m==='bist'?A.kur:1};if(Object.keys(c).length===3)break}return c}
 function atTikla(t,id,no){const K=aOku(),n=aSim();
   if(t==='ac'){aAc=aAc===id?'':id;return atCiz()}
+  if(t==='vazgec'){aGir=null;return atCiz()}
+  if(t==='gir'){const p=aAcikP(id);if(!p)return;const h=K.tp?.[id],v=no===1?h?.f2||h?.f||aTp(p.x)[0]:p.st;aGir=aGir?.id===id&&aGir.t===no?null:{id,t:no,d:(v>=1?v.toFixed(2):String(+v.toPrecision(4))).replace('.',','),u:''};atCiz();const g=$('#agir');if(g){g.focus({preventScroll:true});g.select()}return}
+  if(t==='slsil'){if(K?.sl)delete K.sl[id];aGir=null;aYaz(K);return atCiz()}
+  if(t==='kaydet'){const p=aAcikP(id);if(!p||!aGir){aGir=null;return atCiz()}const f=aDeger(p).f,v=aSayi(aGir.d,f),tp=aGir.t===1;
+    aGir.u=!(v>0)?'Bir fiyat yaz, örneğin '+pf(tp?aTp(p.x)[0]:p.x.st)+'.':tp&&v<=f?`TP şimdiki fiyattan (${pf(f)}) yüksek olmalı.`:!tp&&v>=f?`SL şimdiki fiyattan (${pf(f)}) düşük olmalı.`:'';
+    if(!aGir.u){if(tp){K.tp??={};K.tp[id]={no:5,s:n,f:v}}else{K.sl??={};K.sl[id]={s:n,f:v}}aGir=null;aYaz(K)}atCiz();$('#agir')?.focus({preventScroll:true});return}
   if(t==='basla')aYaz({t0:n,durus:[],elle:{},ilk:aIlk(n)});else if(!K)return;
   else if(t==='dur'){K.durus.push([n,null]);aYaz(K)}else if(t==='devam'){K.durus.at(-1)[1]=n;aYaz(K)}
   else if(t==='tp'){const x=A.L.find(x=>x.id===id);if(!x)return;K.tp??={};const T=aTp({...x,...K.ilk?.[id]}),h=K.tp[id];if(no===3)K.tp[id]={no:1,s:n,f:T[0],f2:T[1]};else if(no===4){if(h)h.tek=1}else if(no)K.tp[id]={no,s:n,f:T[no-1]};else delete K.tp[id];aYaz(K)}

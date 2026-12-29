@@ -159,11 +159,44 @@ def ilerlet(x, mumlar, kur, simdi):
     x["son"], x["sont"] = yol[-1]["c"] / olcek, int(min(yol[-1]["t"] + SAAT, simdi))
 
 
+def neden(x, mumlar, uygun):
+    """Karar anındaki rakamlar: fiyat, aşılan tepe ya da önceki kapanış, 20 günlük değişim, endeksin ortalamadan farkı."""
+    m = [y for y in mumlar if y["t"] + SAAT <= x["t"]]
+    if not m:
+        return None
+    G, sira = gunler(m, x["m"])
+    k = sira[-1]
+    g = gostergeler(G, k - 1) if k else None
+    u = next((y for y in reversed(uygun) if y[0] + SAAT <= x["t"]), None)
+    if not g:
+        return None
+    return {"f": m[-1]["c"], "tepe": g["tepe"], "onc": G[k - 1][3], "d20": round((m[-1]["c"] / G[max(0, k - 20)][3] - 1) * 100, 1),
+            "e": round((u[2] / u[3] - 1) * 100, 1) if u and u[3] else None}
+
+
+def sure_sonu(x, mumlar):
+    """Süre dolunca satılacak mum (son günün son mumu) ya da None; zarar noktasına bakmaz."""
+    G, once = [], None
+    for m in mumlar:
+        if m["t"] < x["gt"]:
+            continue
+        g = dt.datetime.fromtimestamp(m["t"], BOLGE[x["m"]]).date()
+        if g not in G:
+            if len(G) == x.get("gun", GUN):
+                return once
+            G.append(g)
+        once = m
+    return None
+
+
 def izi(x, mumlar):
-    """Alıştan satışa kadar her saatin [zaman, en yüksek, kapanış] değeri: sayfadaki "TP'de sat" ve kasanın seyri için."""
-    yol = [m for m in mumlar if m["t"] >= x["gt"] and (not x.get("c") or m["t"] + SAAT <= x["c"]["t"])]
+    """Alıştan süre sonuna kadar her saatin [zaman, en yüksek, kapanış, en düşük, açılış] değeri.
+
+    Sayfada kişinin kendi TP ve SL'i ile kasanın seyri bundan hesaplanır; SL'i kuralınkinden aşağıda olabilir, o yüzden zarar noktasında kesilmez."""
+    s = sure_sonu(x, mumlar)
+    yol = [m for m in mumlar if m["t"] >= x["gt"] and (not s or m["t"] <= s["t"])]
     o = yol[0]["o"] / x["g"] if yol and yol[0]["t"] == x["gt"] and abs(yol[0]["o"] / x["g"] - 1) > 0.05 else 1
-    return [[int(m["t"]), float("%.6g" % (m["h"] / o)), float("%.6g" % (m["c"] / o))] for m in yol]
+    return [[int(m["t"]), float("%.6g" % (m["h"] / o)), float("%.6g" % (m["c"] / o)), float("%.6g" % (m["l"] / o)), float("%.6g" % (m["o"] / o))] for m in yol]
 
 
 def yaz_kayit(yol, d):
@@ -222,11 +255,11 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
     def kur_at(t):
         return round(next((m["c"] for m in reversed(kurlar) if m["t"] <= t), kurlar[0]["c"]), 4)
 
-    piyasalar, durumlar = {}, []
+    piyasalar, durumlar, UY = {}, [], {}
     for pz, L in listeler.items():
         if not kapanan((pz, None)):
             continue
-        u = piyasa_uygun(kapanan((pz, None)), pz)
+        u = UY[pz] = piyasa_uygun(kapanan((pz, None)), pz)
         piyasalar[pz] = {"uygun": u[-1][1], "ad": OLCUT[pz][1], "fark": round((u[-1][2] / u[-1][3] - 1) * 100, 1) if u[-1][3] else None, "t": int(u[-1][0] + SAAT)}
         # her varlığın kendi işlenen saati var: fiyatı geç gelen varlık o saati kaçırmaz
         ortak = d["islenen"].get(pz, simdi - SAKLA * 86400)
@@ -270,6 +303,10 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
         m = V.get((x["m"], x["s"]))
         if m:
             ilerlet(x, m, kur(x["m"]), simdi)
+            if not x.get("geri") and "ne" not in x and x["m"] in UY:   # bir kez yazılır, sonradan değişmez
+                ne = neden(x, m, UY[x["m"]])
+                if ne:
+                    x["ne"] = ne
     d["L"] = sorted((x for x in d["L"] if x["t"] > simdi - 400 * 86400), key=lambda x: (x["t"], -x["guc"]))
     os.makedirs(klasor, exist_ok=True)
     yaz_kayit(yol, d)
@@ -284,7 +321,14 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
            "L": [{k: (float("%.7g" % v) if isinstance(v, float) else v) for k, v in x.items() if k not in ("son", "sont", "f")} for x in d["L"]]}
     for x, y in zip(d["L"], yaz["L"]):
         if not x.get("geri") and "g" in x and (x["m"], x["s"]) in V and (not x.get("c") or x["c"]["t"] > simdi - 35 * 86400):
-            y["h"] = izi(x, V[(x["m"], x["s"])])
+            m = V[(x["m"], x["s"])]
+            y["h"] = izi(x, m)
+            if y["h"] and x.get("c") and x["c"]["n"] == "zarar noktası":
+                s = sure_sonu(x, m)
+                if s:
+                    y["z"] = {"t": int(s["t"] + SAAT), "f": y["h"][-1][2], "n": "süre", "k": kur(x["m"])(s["t"])}
+                else:
+                    fiyat.setdefault(x["m"] + ":" + x["s"], [y["h"][-1][2], int(min(m[-1]["t"] + SAAT, simdi))])
     if cikti:
         gerek = dict.fromkeys([(x["m"], x["s"]) for x in d["L"] if not x.get("geri") or not x.get("c")] + [(x["m"], x["s"]) for x in yaz["iyi"]])
         with open(cikti.replace(".json", "-mum.json"), "w", encoding="utf-8") as f:
