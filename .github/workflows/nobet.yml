@@ -1,0 +1,24 @@
+name: Tarama nöbetçisi
+# Tarama 30 dakikadır yazmadıysa yeniden başlatır. Hafta sonu ve gece de çalışır.
+on:
+  schedule:
+    - cron: '23,53 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Son taramanın yaşı
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          an=$(curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/tara/haberler.json?${GITHUB_RUN_ID}" | python3 -c 'import json,sys;print(json.load(sys.stdin)["an"])' || echo 0)
+          yas=$(( ($(date +%s) - an) / 60 ))
+          echo "Son tarama $yas dakika önce"
+          if [ "$yas" -gt 30 ]; then
+            gh workflow run tara.yml -R "$GITHUB_REPOSITORY" --ref main
+            echo "Tarama yeniden başlatıldı"
+          fi

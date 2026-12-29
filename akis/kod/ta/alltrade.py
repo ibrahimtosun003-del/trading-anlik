@@ -24,9 +24,11 @@ SAAT, ATR_KAT, GUN, ILK, SAKLA = 3600, 2.5, 20, 3, 100
 HABER_ATR, HABER_GUN, HABER_EN = 1, 5, 12
 URL = "https://query2.finance.yahoo.com/v8/finance/chart/%s?range=%s&interval=1h"
 OLCUT = {"abd": ("SPY", "S&P 500"), "bist": ("XU100.IS", "BIST 100"), "kripto": ("BTC-USD", "Bitcoin")}
+TAVAN = 0.097   # BIST günlük fiyat marjı %10 (Yıldız ve Ana Pazar); fiyat adımı yuvarlaması için pay bırakılır
 BOLGE = {"abd": p.NY, "bist": p.TR, "kripto": dt.timezone.utc}
 # 15.03.2025 - 28.12.2026, 3 pozisyon, masraf dahil; arastirma/alltrade/
-GECMIS = {"son": 315, "islem": 107, "kazanan": 49, "dusus": 33, "gun60": [-19, -3, 20], "gun60_art": 44, "deneme": 59}
+# dolar karşılığı, risk sınırlarıyla: arastirma/denetim/sinir.py (29.12.2026). sp: aynı dönemde S&P 500 fonu
+GECMIS = {"son": 291, "islem": 104, "kazanan": 46, "dusus": 27, "gun60": [-10, 0, 15], "gun60_art": 46, "deneme": 59, "sp": 394, "sp_dusus": 14}
 
 
 def gunler(mumlar, pz):
@@ -174,11 +176,17 @@ def haber_adayi(mumlar, pz, simdi):
     return r, g["atr"], int(mumlar[sira.index(k) - 1]["t"] + SAAT), ne
 
 
+def onceki_kapanis(mumlar, t, pz):
+    """t anından önceki son seansın kapanışı ya da None."""
+    g = dt.datetime.fromtimestamp(t, BOLGE[pz]).date()
+    return next((m["c"] for m in reversed(mumlar) if m["t"] < t and dt.datetime.fromtimestamp(m["t"], BOLGE[pz]).date() < g), None)
+
+
 def ilerlet(x, mumlar, kur, simdi):
     """Sinyalin alış ve satışını, var olan mumlarla tamamlar. Bir kez yazılan alış/satış değişmez.
 
     Son mum bitmemiş olabilir: açılışı ve o ana kadarki en düşüğü kesindir."""
-    if x.get("c") or not mumlar:
+    if x.get("c") or x.get("iptal") or not mumlar:
         return
     pz, gun_en = x["m"], x.get("gun", GUN)
     if "n" in x and "g" not in x:
@@ -193,6 +201,10 @@ def ilerlet(x, mumlar, kur, simdi):
     if not son:
         return
     if "g" not in x:
+        onc = onceki_kapanis(mumlar, son[0]["t"], pz) if pz == "bist" else None
+        if onc and TAVAN <= son[0]["o"] / onc - 1 < 0.11:   # tavanda satıcı olmaz; alınmış sayılmaz
+            x["iptal"] = "tavan"
+            return
         x.update(g=son[0]["o"], gt=int(son[0]["t"]), st=son[0]["o"] * (1 - ATR_KAT * x["atr"]), kg=kur(son[0]["t"]))
     yol = [m for m in mumlar if m["t"] >= x["gt"]]
     if not yol:
@@ -213,6 +225,10 @@ def ilerlet(x, mumlar, kur, simdi):
                 x["c"] = {"t": int(a["t"] + SAAT), "f": a["c"] / olcek, "n": "süre", "k": kur(a["t"])}
                 return
             G.append(g)
+        if m["l"] <= stop and pz == "bist":
+            onc = onceki_kapanis(mumlar, m["t"], pz)
+            if onc and -0.11 < m["h"] / onc - 1 <= -TAVAN:   # bütün saat tabanda: alıcı yok, satış sonraki muma kalır
+                continue
         if m["l"] <= stop:
             x["c"] = {"t": int(min(m["t"] + SAAT, simdi)), "f": (m["o"] if m["o"] <= stop and i else stop) / olcek, "n": "zarar noktası", "k": kur(m["t"])}
             return
