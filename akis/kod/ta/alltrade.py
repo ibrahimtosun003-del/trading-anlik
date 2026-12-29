@@ -34,7 +34,10 @@ GECMIS = {"son": 291, "islem": 104, "kazanan": 46, "dusus": 27, "gun60": [-10, 0
 # ABD yok: Midas'ta emir başına 1,50 $ komisyon küçük kasada her kazancı siler. Geçmişi: arastirma/denetim/gunluk.py
 GUN_SAT = {"bist": (17, 30), "kripto": (23, 0)}   # İstanbul saati
 GUN_KALAN = 2 * SAAT
-GECMIS_G = {"son": 156, "islem": 464, "kazanan": 40, "dusus": 81, "ort": -0.24, "masrafsiz": 349, "gun60": [-21, -9, 16], "gun60_art": 32, "deneme": 72}
+# Günün adayı (kullanıcı istedi: her gün işlem açılsın): o gün işaret çıkmadıysa endeks şartı aranmadan en güçlü varlık. Saatler İstanbul, dakika olarak.
+ADAY = (("bist", 705, 930), ("kripto", 1140, 1260))
+GECMIS_G = {"son": 76, "islem": 767, "kazanan": 38, "dusus": 88, "ort": -0.32, "masrafsiz": 289, "gun60": [-31, -11, 16], "gun60_art": 24, "deneme": 90,
+            "isaret": {"n": 464, "ort": -0.24}, "aday": {"n": 304, "ort": -0.45}}
 
 
 def gunler(mumlar, pz):
@@ -252,13 +255,30 @@ def gun_sec(yeni, pz, G, simdi):
     Zamanı sistemin işareti gördüğü andır: BIST verisi geç geldiği için saat kapanışındaki fiyat alınmış sayılmaz."""
     sat = gun_satis(pz, simdi)
     gun = dt.datetime.fromtimestamp(simdi, p.TR).date()
-    if simdi > sat - GUN_KALAN or any(x["m"] == pz and not x.get("iptal") and dt.datetime.fromtimestamp(x["t"], p.TR).date() == gun for x in G):
+    if simdi > sat - GUN_KALAN or any(x["m"] == pz and not x.get("iptal") and not x.get("aday") and dt.datetime.fromtimestamp(x["t"], p.TR).date() == gun for x in G):
         return None
     a = [x for x in yeni if simdi - x["t"] < SAAT and not any(y["s"] == x["s"] and y["t"] > simdi - 43200 for y in G)]
     if not a:
         return None
     x = max(a, key=lambda x: x["guc"])
     return {"m": pz, "s": x["s"], "t": int(simdi), "f": x["f"], "atr": x["atr"], "guc": x["guc"], "gun": 1, "sat": sat, "id": "%s-%s-%d-g" % (pz, x["s"], simdi)}
+
+
+def gun_aday(durum, G, simdi):
+    """Bugün hiç işlem yoksa sıradaki piyasanın en güçlüsü: önce yükselişte olanlar, yoksa hepsi. durum: {piyasa: [tara() durumu]}"""
+    z = dt.datetime.fromtimestamp(simdi, p.TR)
+    bugun = [x for x in G if dt.datetime.fromtimestamp(x["t"], p.TR).date() == z.date()]
+    if any(not x.get("iptal") for x in bugun):
+        return None
+    for pz, bas, son in ADAY:
+        if not bas <= z.hour * 60 + z.minute <= son or not acik_mi(pz, simdi):
+            continue
+        a = [x for x in durum.get(pz, []) if simdi - x["t"] < 1.5 * SAAT and x["atr"] > 0.5 and not any(y["s"] == x["s"] for y in bugun)]
+        if a:
+            x = max(a, key=lambda x: (x["yon"], x["guc"]))
+            return {"m": pz, "s": x["s"], "t": int(simdi), "f": x["f"], "atr": round(x["atr"] / 100, 5), "guc": x["guc"], "gun": 1, "aday": 1,
+                    "sat": gun_satis(pz, simdi), "id": "%s-%s-%d-g" % (pz, x["s"], simdi)}
+    return None
 
 
 def ilerlet_gun(x, mumlar, kur, simdi):
@@ -406,7 +426,7 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
     def kur_at(t):
         return round(next((m["c"] for m in reversed(kurlar) if m["t"] <= t), kurlar[0]["c"]), 4)
 
-    piyasalar, durumlar, UY = {}, [], {}
+    piyasalar, durumlar, UY, hepsi = {}, [], {}, {}
     for pz, L in listeler.items():
         if not kapanan((pz, None)):
             continue
@@ -427,6 +447,8 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
                 a = haber_adayi(V[(pz, s)], pz, simdi)
                 if a and not any("n" in x and x["s"] == s and x["m"] == pz and x["t"] >= a[2] for x in d["L"]):
                     haberli.append((a, s))
+            if dur:
+                hepsi.setdefault(pz, []).append(dur)
             if dur and dur["yon"] and dur["t"] > simdi - 5 * 86400:
                 durumlar.append(dur)
         if pz in GUN_SAT and u[-1][1]:
@@ -473,7 +495,10 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
                 ne = neden(x, m, UY[x["m"]])
                 if ne:
                     x["ne"] = ne
-    for x in d.setdefault("G", []):
+    x = gun_aday(hepsi, d.setdefault("G", []), simdi)
+    if x:
+        d["G"].append(x)
+    for x in d["G"]:
         m = V.get((x["m"], x["s"]))
         if not m:
             continue
