@@ -1,10 +1,10 @@
 {
  "arastirma": "2026-12-29",
- "an": 1798529279,
+ "an": 1798530412,
  "ozet": {
-  "abd": "Bugün büyük bir veri yok. Haftanın ana olayı yarın 22:00'deki Fed tutanakları. Fed aralıkta faizi %4,00-4,25'e çıkardı; piyasa ocakta yeni artışa yaklaşık %80-85 ihtimal veriyor. Artış büyük ölçüde fiyatlandığı için asıl sürpriz, tutanakların beklenenden yumuşak çıkması olur. Yıl sonunda işlem az, hareketler abartılı olabilir. Cuma ABD borsası kapalı.",
-  "bist": "Bugün endeksi tek başına oynatacak bir veri yok. Yarın 22:00'deki Fed tutanaklarına BIST 31 Aralık'ta tepki verir. Asıl yerel olay 4 Ocak'taki enflasyon. Analistlerin izlediği destek 11.000, direnç 11.194. Cuma BIST kapalı.",
-  "kripto": "Bugün büyük bir veri yok. Bitcoin hafta sonu 50.422 dolara çıkıp geri çekildi, 50.000 dolar psikolojik eşik. Sıradaki olay yarın 22:00'deki Fed tutanakları. Yıl sonunda emir defterleri ince, küçük haber büyük oynatabilir."
+  "abd": "Bugün büyük bir veri yok. Haftanın önemli olayı yarın 22:00'deki Fed tutanakları. Cuma ABD borsası kapalı.",
+  "bist": "Bugün büyük bir veri yok. BIST için önemli gün 4 Ocak: Türkiye enflasyonu açıklanacak. Cuma BIST kapalı.",
+  "kripto": "Bugün büyük bir veri yok. Sıradaki olay yarın 22:00'deki Fed tutanakları. Yıl sonunda işlem az, küçük haber fiyatı büyük oynatabilir."
  },
  "olaylar": [
   {
@@ -15,24 +15,24 @@
     "bist",
     "kripto"
    ],
-   "beklenti": "Piyasa, tutanakların ocak ayındaki faiz artışını desteklemesini bekliyor.",
+   "beklenti": "Piyasa, Fed'in ocakta faizi yine artırmasını bekliyor.",
    "kosul": [
     {
      "yon": "asagi",
-     "metin": "Üyelerin çoğu ocakta ve sonrasında yeni artış isterse",
-     "neden": "Tahvil faizi yükselir; hisse ve kripto baskı görür. Artış zaten beklendiği için düşüş sınırlı kalabilir.",
+     "metin": "Fed faizi artırmaya devam edeceğini gösterirse",
+     "neden": "Faiz artınca yatırımcı hisse ve kriptodan uzaklaşır. Beklendiği için düşüş küçük kalabilir.",
      "ihtimal": 55
     },
     {
      "yon": "yukari",
-     "metin": "Birçok üye beklemeyi tercih ederse",
-     "neden": "Bu bir sürpriz olur; faiz beklentisi düşer, riskli varlıklar rahatlar.",
+     "metin": "Fed beklemek istediğini gösterirse",
+     "neden": "Bu bir sürpriz olur; faiz korkusu azalır, hisse ve kripto rahatlar.",
      "ihtimal": 15
     },
     {
      "yon": "sakin",
-     "metin": "Bilinenler tekrar edilirse",
-     "neden": "İlk hareket kısa sürede geri alınabilir.",
+     "metin": "Yeni bir şey çıkmazsa",
+     "neden": "Fiyat kısa süre oynar, sonra eski yerine dönebilir.",
      "ihtimal": 30
     }
    ],
@@ -69,6 +69,7 @@
     "Fed üyelerinin orta tahmini 2027 sonunda %4,6 faiz, yani iki artış daha.",
     "Karşı görüş: Tutanak 8-9 Aralık'taki bilgiyi yansıtır ve artış zaten fiyatlandı, bu yüzden etkisi küçük kalabilir."
    ],
+   "nedir": "ABD Merkez Bankası'nın (Fed) son toplantısında kim ne dedi, onun notları.",
    "t": 1798657200,
    "seviye": {
     "abd": [
@@ -193,30 +194,30 @@
       "taban": 50,
       "yukari": [
        [
-        50292.14,
+        50115.92,
         2.99,
         19
        ],
        [
-        52962.12,
+        52776.54,
         8.46,
         6
        ]
       ],
       "asagi": [
        [
-        47439.76,
+        47273.53,
         -2.85,
         34
        ],
        [
-        45593.03,
+        45433.27,
         -6.63,
         12
        ]
       ],
       "kat": 1.68,
-      "son": 48831.41,
+      "son": 48660.3,
       "tarih": "2026-12-28",
       "ad": "Bitcoin",
       "egilim": [
@@ -230,30 +231,30 @@
       "taban": 50,
       "yukari": [
        [
-        1596.32,
+        1588.49,
         1.82,
         22
        ],
        [
-        1671.58,
+        1663.38,
         6.62,
         6
        ]
       ],
       "asagi": [
        [
-        1530.47,
+        1522.96,
         -2.38,
         31
        ],
        [
-        1481.55,
+        1474.28,
         -5.5,
         9
        ]
       ],
       "kat": 1.43,
-      "son": 1567.73,
+      "son": 1560.04,
       "tarih": "2026-12-28",
       "ad": "Ethereum",
       "egilim": [
@@ -270,23 +271,23 @@
    "piyasa": [
     "bist"
    ],
-   "beklenti": "Aylık %0,79 bekleniyor (TCMB anketi). Kasımda %1,11 idi.",
+   "beklenti": "Aylık %0,79 artış bekleniyor. Kasımda %1,11 idi.",
    "kosul": [
     {
      "yon": "yukari",
-     "metin": "Aylık enflasyon %0,79'un altında gelirse",
+     "metin": "Enflasyon beklenenden düşük gelirse",
      "neden": "Faiz indirimi beklentisi güçlenir; özellikle bankalara yarar.",
      "ihtimal": 46
     },
     {
      "yon": "asagi",
-     "metin": "%0,79'un belirgin üstünde gelirse",
+     "metin": "Enflasyon beklenenden yüksek gelirse",
      "neden": "Faiz indirimi uzaklaşır; bankalar ve borçlu şirketler baskı görür.",
      "ihtimal": 39
     },
     {
      "yon": "sakin",
-     "metin": "Beklentiye yakın gelirse",
+     "metin": "Beklenen gibi gelirse",
      "neden": "Endeks yönünü dış piyasalardan alır.",
      "ihtimal": 15
     }
@@ -303,6 +304,7 @@
     "Kasım %1,11 ile beklentiye (%1,09) çok yakın geldi.",
     "Büyük sapmalar yukarı yönde oldu: ocak ve nisanda beklentiyi 1 puandan fazla aştı. Yüksek gelirse sürpriz daha sert olabilir."
    ],
+   "nedir": "Fiyatların aralıkta ne kadar arttığını gösterir.",
    "t": 1799046000,
    "seviye": {
     "bist": [
@@ -353,7 +355,7 @@
     "abd",
     "kripto"
    ],
-   "beklenti": "Ortak tahmin henüz yayımlanmadı. Kasımda 6 bin iş kaybı ve %4,0 işsizlik açıklanmıştı.",
+   "beklenti": "Kasımda 6 bin kişi işini kaybetmişti. Aralık için ortak tahmin henüz yok.",
    "kosul": [
     {
      "yon": "asagi",
@@ -386,6 +388,7 @@
     "Kasımda beklenen 90 bin artış yerine 6 bin iş kaybı geldi, bu yüzden belirsizlik yüksek.",
     "Güçlü veri ocak faiz artışını destekler; zayıf veri artışı marta kaydırabilir."
    ],
+   "nedir": "ABD'de geçen ay kaç kişinin işe girdiğini gösterir.",
    "t": 1799415000,
    "seviye": {
     "abd": [
@@ -471,30 +474,30 @@
       "taban": 49,
       "yukari": [
        [
-        50031.55,
+        49856.23,
         2.46,
         23
        ],
        [
-        51352.65,
+        51172.71,
         5.16,
         9
        ]
       ],
       "asagi": [
        [
-        48084.11,
+        47915.62,
         -1.53,
         28
        ],
        [
-        45427.48,
+        45268.3,
         -6.97,
         9
        ]
       ],
       "kat": 1.31,
-      "son": 48831.41,
+      "son": 48660.3,
       "tarih": "2026-12-28",
       "ad": "Bitcoin",
       "egilim": [
@@ -508,30 +511,30 @@
       "taban": 50,
       "yukari": [
        [
-        1592.87,
+        1585.06,
         1.6,
         23
        ],
        [
-        1636.72,
+        1628.69,
         4.4,
         9
        ]
       ],
       "asagi": [
        [
-        1543.03,
+        1535.46,
         -1.58,
         28
        ],
        [
-        1466.63,
+        1459.44,
         -6.45,
         9
        ]
       ],
       "kat": 0.98,
-      "son": 1567.73,
+      "son": 1560.04,
       "tarih": "2026-12-28",
       "ad": "Ethereum",
       "egilim": [
@@ -582,6 +585,7 @@
     "Kasımda çekirdek PCE enflasyonu yıllık %3,4 oldu; Fed'in yıl sonu tahmini %3,3 idi.",
     "27 Ocak Fed kararından önceki son büyük enflasyon verisi."
    ],
+   "nedir": "ABD'de fiyatların ne kadar arttığını gösterir.",
    "t": 1799847000,
    "seviye": {
     "abd": [
@@ -667,30 +671,30 @@
       "taban": 49,
       "yukari": [
        [
-        50144.66,
+        49968.95,
         2.69,
         26
        ],
        [
-        52732.31,
+        52547.53,
         7.99,
         9
        ]
       ],
       "asagi": [
        [
-        48255.98,
+        48086.89,
         -1.18,
         26
        ],
        [
-        46815.48,
+        46651.44,
         -4.13,
         9
        ]
       ],
       "kat": 1.45,
-      "son": 48831.41,
+      "son": 48660.3,
       "tarih": "2026-12-28",
       "ad": "Bitcoin",
       "egilim": [
@@ -704,30 +708,30 @@
       "taban": 50,
       "yukari": [
        [
-        1622.67,
+        1614.71,
         3.5,
         26
        ],
        [
-        1682.0,
+        1673.75,
         7.29,
         9
        ]
       ],
       "asagi": [
        [
-        1548.88,
+        1541.29,
         -1.2,
         26
        ],
        [
-        1502.79,
+        1495.42,
         -4.14,
         9
        ]
       ],
       "kat": 1.37,
-      "son": 1567.73,
+      "son": 1560.04,
       "tarih": "2026-12-28",
       "ad": "Ethereum",
       "egilim": [
@@ -772,6 +776,7 @@
    "nedenler": [
     "4 Ocak enflasyonu bu kararın ana belirleyicisi olur."
    ],
+   "nedir": "Türkiye Merkez Bankası'nın faiz kararı.",
    "t": 1800529200,
    "seviye": {
     "bist": [
