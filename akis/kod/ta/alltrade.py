@@ -17,7 +17,7 @@ import json
 import os
 import statistics as st
 
-from . import gunhaber, haber, piyasa as p
+from . import gunhaber, haber, haber_suzgec, piyasa as p
 from .veri import ayristir, indir
 
 SAAT, ATR_KAT, GUN, ILK, SAKLA = 3600, 2.5, 20, 3, 100
@@ -95,15 +95,20 @@ def acik_mi(pz, simdi):
     return pz == "kripto" or z.weekday() < 5 and a <= z.hour * 60 + z.minute <= b
 
 
-def haber_bul(pz, sem, ad, bas, simdi, getir, esik=1, kod=None):
-    """`bas` ile şimdi arasında yayımlanmış, olay türü belli en yeni haber ya da None. Başlığa bakar, fiyata bakmaz."""
+def haber_bul(pz, sem, ad, bas, simdi, getir, esik=1, kod=None, akis=()):
+    """(alım sebebi sayılan haber ya da None, eleme sebebi, elenen haber). Başlığa bakar, fiyata bakmaz.
+
+    Son 5 günün haberleri de alınır: aynı olay önceki seansta duyulduysa bugünkü kopyası yeni haber sayılmaz."""
     if pz == "abd":
         L = gunhaber.sec_oku(getir(haber.SEC % kod[sem], haber.SEC_UA), bas) if sem in kod else []
     else:
         g = dt.datetime.fromtimestamp(simdi, dt.timezone.utc).date()
-        L = gunhaber.google_oku(getir(gunhaber.google_url(sem, ad, pz, g - dt.timedelta(4), g + dt.timedelta(1))), sem, ad, pz)
-    L = [h for h in L if bas <= h["t"] <= simdi]
-    return max(L, key=lambda h: h["t"]) if len({h["y"] for h in L}) >= esik else None
+        L = gunhaber.google_oku(getir(gunhaber.google_url(sem, ad, pz, g - dt.timedelta(5), g + dt.timedelta(1))), sem, ad, pz)
+    var = {h["b"].lower() for h in L}
+    L += [h for h in akis if h["m"] == pz and h["s"] == sem and (pz == "abd" or h["b"].lower() not in var)]
+    if len({h["y"] for h in L if bas <= h["t"] <= simdi}) < esik:
+        return None, "", None
+    return haber_suzgec.sec(L, sem, ad, pz, bas, simdi)
 
 
 def haber_akisi(listeler, adlar, yol, simdi, getir, bellek):
@@ -348,8 +353,9 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
             for (r, atr, bas, ne), s in haberli:
                 bak[(pz, s)] = simdi
                 an = simdi - (900 if pz == "bist" else 0)   # fiyatın ait olduğu an; o andan sonraki haber sayılmaz
-                h = max((h for h in bellek.get("haber", []) if h["m"] == pz and h["s"] == s and bas <= h["t"] <= an), key=lambda h: h["t"], default=None)
-                h = h or haber_bul(pz, s, adlar[pz].get(s, s), bas, an, getir, (esikler or {}).get(pz, {}).get(s, 1), kod)
+                h, sebep, el = haber_bul(pz, s, adlar[pz].get(s, s), bas, an, getir, (esikler or {}).get(pz, {}).get(s, 1), kod, bellek.get("haber", []))
+                if el and not any(x["s"] == s and x["m"] == pz and x["b"] == el["b"] for x in d.get("elenen", [])):
+                    d.setdefault("elenen", []).append({"m": pz, "s": s, "t": int(an), "b": el["b"], "y": el["y"], "l": el["l"], "neden": sebep})
                 if h:
                     d["L"].append({"m": pz, "s": s, "t": int(an), "atr": round(atr, 5), "guc": round(r, 3), "gun": HABER_GUN, "ne": dict(ne, e=round((u[-1][2] / u[-1][3] - 1) * 100, 1)),
                                    "n": {k: h[k] for k in ("t", "tur", "b", "y", "l")}, "id": "%s-%s-%d-h" % (pz, s, simdi)})
@@ -372,6 +378,7 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
                 ne = neden(x, m, UY[x["m"]])
                 if ne:
                     x["ne"] = ne
+    d["elenen"] = [x for x in d.get("elenen", []) if x["t"] > simdi - 3 * 86400][-40:]
     d["L"] = sorted((x for x in d["L"] if x["t"] > simdi - 400 * 86400), key=lambda x: (x["t"], -x["guc"]))
     os.makedirs(klasor, exist_ok=True)
     yaz_kayit(yol, d)
@@ -381,7 +388,7 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
     for x in d["L"]:
         if not x.get("c") and "son" in x:
             fiyat[x["m"] + ":" + x["s"]] = [x["son"], x["sont"]]
-    yaz = {"an": int(simdi), "kurulus": d["kurulus"], "kur": kur_at(simdi), "piyasa": piyasalar, "say": say, "iyi": durumlar[:60], "fiyat": fiyat, "gecmis": GECMIS, "sorun": sorun,
+    yaz = {"an": int(simdi), "kurulus": d["kurulus"], "kur": kur_at(simdi), "piyasa": piyasalar, "say": say, "iyi": durumlar[:60], "fiyat": fiyat, "gecmis": GECMIS, "sorun": sorun, "elenen": d["elenen"],
            "masraf": {"abd": [0.0003, 0.35], "bist": [0.0015, 0], "kripto": [0.0020, 0]},
            "L": [{k: (float("%.7g" % v) if isinstance(v, float) else v) for k, v in x.items() if k not in ("son", "sont", "f")} for x in d["L"]]}
     for x, y in zip(d["L"], yaz["L"]):
