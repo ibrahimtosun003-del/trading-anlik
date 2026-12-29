@@ -1,0 +1,31 @@
+name: BIST fiyat akışı
+on:
+  schedule:
+    - cron: '37 6 * * 1-5'   # 09:37 İstanbul
+    - cron: '23 10 * * 1-5'  # 13:23, ilk çalışma bitince sırasını alır
+  push:
+    branches: [main]
+    paths: ['akis/**', '.github/workflows/bist.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bist
+  cancel-in-progress: false
+jobs:
+  akis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: kod }
+      - name: Topla
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir veri && cd veri && git init -q -b veri
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          echo "BIST fiyat kaydı, Yahoo Finance, yaklaşık 15 dakika gecikmeli" > OKU.txt
+          git add -A && git commit -qm "BIST fiyat kaydı" && cd ..
+          if [ "$(TZ=Europe/Istanbul date +%H%M)" -lt 1330 ]; then B=14:00; else B=18:25; fi
+          python3 -u kod/akis/bist.py veri "$B"
