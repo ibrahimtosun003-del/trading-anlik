@@ -1,0 +1,296 @@
+"""ALL TRADE: üç piyasayı birlikte tarar, kuralın sinyallerini kaydeder. Gerçek emir göndermez.
+
+Kural (2025 verisiyle 24 kural x 2 pozisyon sayısı arasından seçildi, sonradan değiştirilmez):
+- Piyasa uygun: S&P 500 / BIST 100 / Bitcoin son fiyatı 50 günlük ortalamasının üstünde.
+- Varlık uygun: fiyat > 20 günlük ortalama > 50 günlük ortalama.
+- Alış: saatlik kapanış son 20 günün tepesini aşınca, bir sonraki saatin açılışından.
+- Satış: alıştan 2,5 günlük hareket (ATR14) aşağısı ya da 20 işlem günü. Sabit kâr noktası denendi, sonucu kötüleştirdi.
+- Aynı saatte birden çok varsa 20 günlük yükselişi oynaklığına göre en güçlü 3'ü yazılır.
+- Haber fırsatı (kullanıcı istedi): piyasa uygunken o gün haberi olan varlığın saatlik kapanışı, önceki günün kapanışından
+  en az 1 günlük hareket (ATR14) yukarıdaysa. Zarar noktası aynı, en çok 5 işlem günü, kasada en çok 1 haber pozisyonu.
+  Geçmişte işlem başına küçük kâr çıktı ama rastlantıdan ayrılamadı (arastirma/alltrade/haber*.py).
+Kasa (300 $, en çok 3 pozisyon) sayfada, düğmeye basılan andan itibaren bu sinyallerden hesaplanır.
+"""
+import concurrent.futures as cf
+import datetime as dt
+import json
+import os
+import statistics as st
+
+from . import gunhaber, haber, piyasa as p
+from .veri import ayristir, indir
+
+SAAT, ATR_KAT, GUN, ILK, SAKLA = 3600, 2.5, 20, 3, 100
+HABER_ATR, HABER_GUN, HABER_EN = 1, 5, 12
+URL = "https://query2.finance.yahoo.com/v8/finance/chart/%s?range=%s&interval=1h"
+OLCUT = {"abd": ("SPY", "S&P 500"), "bist": ("XU100.IS", "BIST 100"), "kripto": ("BTC-USD", "Bitcoin")}
+BOLGE = {"abd": p.NY, "bist": p.TR, "kripto": dt.timezone.utc}
+# 15.03.2025 - 28.12.2026, 3 pozisyon, masraf dahil; arastirma/alltrade/
+GECMIS = {"son": 315, "islem": 107, "kazanan": 49, "dusus": 33, "gun60": [-19, -3, 20], "gun60_art": 44, "deneme": 59}
+
+
+def gunler(mumlar, pz):
+    """Günlük özet ve her mumun günü. [(tarih, yüksek, düşük, kapanış)], [gün sırası]"""
+    G, sira = [], []
+    for m in mumlar:
+        g = dt.datetime.fromtimestamp(m["t"], BOLGE[pz]).date()
+        if not G or G[-1][0] != g:
+            G.append([g, m["h"], m["l"], m["c"]])
+        else:
+            G[-1][1:] = [max(G[-1][1], m["h"]), min(G[-1][2], m["l"]), m["c"]]
+        sira.append(len(G) - 1)
+    return G, sira
+
+
+def gostergeler(G, k):
+    """k. gün dahil, o güne kadarki değerler; veri yetmezse None."""
+    if k < 50:
+        return None
+    c = [x[3] for x in G[k - 49:k + 1]]
+    tr = [(max(G[i][1], G[i - 1][3]) - min(G[i][2], G[i - 1][3])) / G[i - 1][3] for i in range(k - 13, k + 1)]
+    atr = sum(tr) / 14
+    return {"o20": sum(c[-20:]) / 20, "o50": sum(c) / 50, "tepe": max(x[1] for x in G[k - 19:k + 1]), "atr": atr,
+            "guc": (c[-1] / G[k - 20][3] - 1) / (atr * 20 ** 0.5) if atr else 0}
+
+
+def piyasa_uygun(olcut, pz):
+    """[(mum zamanı, uygun mu, fiyat, 50 günlük ortalama)]; ölçütün önceki kapanmış gününe göre."""
+    G, sira = gunler(olcut, pz)
+    c, onbellek = [], {}
+    for m, k in zip(olcut, sira):
+        if k - 1 not in onbellek:
+            onbellek[k - 1] = gostergeler(G, k - 1)
+        g = onbellek[k - 1]
+        c.append((m["t"], bool(g and m["c"] > g["o50"]), m["c"], g and g["o50"]))
+    return c
+
+
+def tara(sembol, mumlar, pz, uygun, bas):
+    """(sinyaller, şimdiki durum). Yalnızca kapanmış mumlar verilmeli; karar anında sonrası bilinmez."""
+    G, sira = gunler(mumlar, pz)
+    c, j, onb, durum = [], -1, {}, None
+    for i, (m, k) in enumerate(zip(mumlar, sira)):
+        while j + 1 < len(uygun) and uygun[j + 1][0] <= m["t"]:
+            j += 1
+        if m["t"] < bas and i < len(mumlar) - 1 or i == 0:
+            continue
+        if k - 1 not in onb:
+            onb[k - 1] = gostergeler(G, k - 1)
+        g = onb[k - 1]
+        if not g:
+            continue
+        yon = m["c"] > g["o20"] > g["o50"] and g["atr"] > 0.005
+        if m["t"] >= bas and j >= 0 and uygun[j][1] and yon and m["c"] > g["tepe"] >= mumlar[i - 1]["c"]:
+            c.append({"m": pz, "s": sembol, "t": int(m["t"] + SAAT), "f": m["c"], "atr": round(g["atr"], 5), "guc": round(g["guc"], 3)})
+        if i == len(mumlar) - 1:
+            durum = {"m": pz, "s": sembol, "f": m["c"], "t": int(m["t"] + SAAT), "yon": yon, "esik": g["tepe"], "guc": round(g["guc"], 3), "atr": round(g["atr"] * 100, 2),
+                     "ust": m["c"] > g["tepe"], "d20": round((m["c"] / G[max(0, k - 20)][3] - 1) * 100, 1)}
+    return c, durum
+
+
+def acik_mi(pz, simdi):
+    """Fiyat değişebilir mi? Seans saatleri, gecikme payıyla."""
+    z = dt.datetime.fromtimestamp(simdi, BOLGE[pz])
+    a, b = {"abd": (565, 1010), "bist": (595, 1130), "kripto": (0, 1441)}[pz]
+    return pz == "kripto" or z.weekday() < 5 and a <= z.hour * 60 + z.minute <= b
+
+
+def haber_bul(pz, sem, ad, bas, simdi, getir, esik=1, kod=None):
+    """`bas` ile şimdi arasında yayımlanmış, olay türü belli en yeni haber ya da None. Başlığa bakar, fiyata bakmaz."""
+    if pz == "abd":
+        L = gunhaber.sec_oku(getir(haber.SEC % kod[sem], haber.SEC_UA), bas) if sem in kod else []
+    else:
+        g = dt.datetime.fromtimestamp(simdi, dt.timezone.utc).date()
+        L = gunhaber.google_oku(getir(gunhaber.google_url(sem, ad, pz, g - dt.timedelta(4), g + dt.timedelta(1))), sem, ad, pz)
+    L = [h for h in L if bas <= h["t"] <= simdi]
+    return max(L, key=lambda h: h["t"]) if len({h["y"] for h in L}) >= esik else None
+
+
+def haber_adayi(mumlar, pz, simdi):
+    """(tepki/ATR, atr, önceki seansın bitişi): son kapanmış mum bugünün ve tepki eşiği aşıyorsa."""
+    G, sira = gunler(mumlar, pz)
+    k = sira[-1] if sira else 0
+    g = gostergeler(G, k - 1) if k else None
+    if not g or g["atr"] <= 0.005 or G[k][0] != dt.datetime.fromtimestamp(simdi, BOLGE[pz]).date():
+        return None
+    r = (mumlar[-1]["c"] / G[k - 1][3] - 1) / g["atr"]
+    return (r, g["atr"], int(mumlar[sira.index(k) - 1]["t"] + SAAT)) if r > HABER_ATR else None
+
+
+def ilerlet(x, mumlar, kur, simdi):
+    """Sinyalin alış ve satışını, var olan mumlarla tamamlar. Bir kez yazılan alış/satış değişmez.
+
+    Son mum bitmemiş olabilir: açılışı ve o ana kadarki en düşüğü kesindir."""
+    if x.get("c") or not mumlar:
+        return
+    pz, gun_en = x["m"], x.get("gun", GUN)
+    if "n" in x and "g" not in x:   # haber: tarama anındaki fiyattan; BIST verisi 15 dk geç geldiği için fiyat o anı geçene dek beklenir
+        a = mumlar[-1]
+        if simdi < x["t"] + (960 if pz == "bist" else 0) or a["t"] + SAAT + 960 < simdi:
+            return
+        x.update(g=a["c"], gt=int(simdi), st=a["c"] * (1 - ATR_KAT * x["atr"]), kg=kur(simdi))
+    son = [m for m in mumlar if m["t"] >= x["t"] - SAAT + 1]
+    if not son:
+        return
+    if "g" not in x:
+        x.update(g=son[0]["o"], gt=int(son[0]["t"]), st=son[0]["o"] * (1 - ATR_KAT * x["atr"]), kg=kur(son[0]["t"]))
+    yol = [m for m in mumlar if m["t"] >= x["gt"]]
+    if not yol:
+        a = mumlar[-1]
+        if a["t"] + SAAT > x["gt"]:
+            x["son"], x["sont"] = a["c"], int(min(a["t"] + SAAT, simdi))
+            if a["c"] <= x["st"]:
+                x["c"] = {"t": int(simdi), "f": a["c"], "n": "zarar noktası", "k": kur(simdi)}
+        return
+    # bölünme gibi düzeltmelerde geçmiş fiyat değişir; aynı mumun açılışıyla ölçeklenir
+    olcek = yol[0]["o"] / x["g"] if yol[0]["t"] == x["gt"] and abs(yol[0]["o"] / x["g"] - 1) > 0.05 else 1
+    stop, G = x["st"] * olcek, []
+    for i, m in enumerate(yol):
+        g = dt.datetime.fromtimestamp(m["t"], BOLGE[pz]).date()
+        if g not in G:
+            if len(G) == gun_en:   # son günün son mumu geride kaldı
+                a = yol[i - 1]
+                x["c"] = {"t": int(a["t"] + SAAT), "f": a["c"] / olcek, "n": "süre", "k": kur(a["t"])}
+                return
+            G.append(g)
+        if m["l"] <= stop:
+            x["c"] = {"t": int(min(m["t"] + SAAT, simdi)), "f": (m["o"] if m["o"] <= stop and i else stop) / olcek, "n": "zarar noktası", "k": kur(m["t"])}
+            return
+    x["son"], x["sont"] = yol[-1]["c"] / olcek, int(min(yol[-1]["t"] + SAAT, simdi))
+
+
+def izi(x, mumlar):
+    """Alıştan satışa kadar her saatin [zaman, en yüksek, kapanış] değeri: sayfadaki "TP'de sat" ve kasanın seyri için."""
+    yol = [m for m in mumlar if m["t"] >= x["gt"] and (not x.get("c") or m["t"] + SAAT <= x["c"]["t"])]
+    o = yol[0]["o"] / x["g"] if yol and yol[0]["t"] == x["gt"] and abs(yol[0]["o"] / x["g"] - 1) > 0.05 else 1
+    return [[int(m["t"]), float("%.6g" % (m["h"] / o)), float("%.6g" % (m["c"] / o))] for m in yol]
+
+
+def yaz_kayit(yol, d):
+    with open(yol + ".yeni", "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(yol + ".yeni", yol)
+
+
+def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=None, esikler=None):
+    """listeler: {piyasa: [(sembol, yahoo adı)]}. Yeni kapanan saatleri işler, kaydı ve sayfa dosyasını yazar.
+
+    `bellek`: art arda taramalarda mumları tutan sözlük; kapalı piyasa yeniden indirilmez.
+    `adlar` verilirse haber fırsatları da aranır."""
+    yol = os.path.join(klasor, "sinyal.json")
+    try:
+        with open(yol, encoding="utf-8") as f:
+            d = json.load(f)
+    except FileNotFoundError:
+        d = {"kurulus": int(simdi), "islenen": {}, "L": []}
+    aralik = "1y" if not d["L"] else "6mo"
+    istek = [(pz, s, y) for pz, L in listeler.items() for s, y in L] + [(pz, None, y) for pz, (y, _) in OLCUT.items()] + [("bist", "KUR", "TRY=X")]
+
+    bellek = {} if bellek is None else bellek
+    B = bellek.setdefault("mum", {})
+
+    def bir(a):
+        eski = B.get(a[:2])
+        if eski and a[1] != "KUR" and not acik_mi(a[0], simdi):
+            return a, eski
+        for deneme in (0, 1):
+            try:
+                yeni = [m for m in ayristir(getir(URL % (a[2], "5d" if eski else aralik)), a[2]) if m["t"] % 1800 == 0 and m["t"] <= simdi]
+                if eski and yeni:
+                    yeni = [m for m in eski if m["t"] < yeni[0]["t"]] + yeni
+                return a, yeni or eski or []
+            except p.Hata as x:
+                hata = x
+        return a, hata
+
+    with cf.ThreadPoolExecutor(8) as h:
+        V = {a[:2]: m for a, m in h.map(bir, istek)}
+    sorun = ["%s: %s" % (k[1] or k[0], v) for k, v in V.items() if not isinstance(v, list)]
+    V = {k: v for k, v in V.items() if isinstance(v, list) and v}
+    B.update(V)
+
+    def kapanan(k):
+        gec = 1200 if k[0] == "bist" else 60
+        v = V.get(k) or []
+        while v and v[-1]["t"] + SAAT + gec > simdi:
+            v = v[:-1]
+        return v
+    kurlar = V.get(("bist", "KUR"))
+    if not kurlar:
+        raise p.Hata("Dolar kuru alınamadı; ALL TRADE bu turda çalıştırılmadı.")
+
+    def kur_at(t):
+        return round(next((m["c"] for m in reversed(kurlar) if m["t"] <= t), kurlar[0]["c"]), 4)
+
+    piyasalar, durumlar = {}, []
+    for pz, L in listeler.items():
+        if not kapanan((pz, None)):
+            continue
+        u = piyasa_uygun(kapanan((pz, None)), pz)
+        piyasalar[pz] = {"uygun": u[-1][1], "ad": OLCUT[pz][1], "fark": round((u[-1][2] / u[-1][3] - 1) * 100, 1) if u[-1][3] else None, "t": int(u[-1][0] + SAAT)}
+        # her varlığın kendi işlenen saati var: fiyatı geç gelen varlık o saati kaçırmaz
+        ortak = d["islenen"].get(pz, simdi - SAKLA * 86400)
+        isl = d.setdefault("islenen_v", {}).setdefault(pz, {})
+        yeni, haberli = [], []
+        for s, _ in L:
+            m = kapanan((pz, s))
+            if not m:
+                continue
+            c, dur = tara(s, m, pz, u, isl.get(s, ortak))
+            yeni += c
+            isl[s] = max(isl.get(s, ortak), m[-1]["t"] + 1)
+            if adlar and u[-1][1] and acik_mi(pz, simdi):
+                a = haber_adayi(m, pz, simdi)
+                if a and not any("n" in x and x["s"] == s and x["m"] == pz and x["t"] >= a[2] for x in d["L"]):
+                    haberli.append((a, s))
+            if dur and dur["yon"] and dur["t"] > simdi - 5 * 86400:
+                durumlar.append(dur)
+        saat = {}
+        for x in yeni:
+            saat.setdefault(x["t"], []).append(x)
+        for t, v in saat.items():
+            var = sum(1 for x in d["L"] if x["t"] == t and x["m"] == pz and "n" not in x)
+            for x in sorted(v, key=lambda x: -x["guc"])[:max(0, ILK - var)]:
+                d["L"].append(dict(x, id="%s-%s-%d" % (pz, x["s"], t), **({"geri": 1} if t < d["kurulus"] - SAAT * 3 else {})))
+        bak = bellek.setdefault("bakis", {})
+        haberli = [h for h in sorted(haberli, reverse=True) if simdi - bak.get((pz, h[1]), 0) > 600][:HABER_EN]
+        try:
+            kod = (bellek.get("kod") or haber.sirket_kodlari(getir)) if pz == "abd" and haberli else None
+            bellek["kod"] = kod or bellek.get("kod")
+            for (r, atr, bas), s in haberli:
+                bak[(pz, s)] = simdi
+                h = haber_bul(pz, s, adlar[pz].get(s, s), bas, simdi, getir, (esikler or {}).get(pz, {}).get(s, 1), kod)
+                if h:
+                    d["L"].append({"m": pz, "s": s, "t": int(simdi), "atr": round(atr, 5), "guc": round(r, 3), "gun": HABER_GUN,
+                                   "n": {k: h[k] for k in ("t", "tur", "b", "y", "l")}, "id": "%s-%s-%d-h" % (pz, s, simdi)})
+        except p.Hata as x:
+            sorun.append("haber %s: %s" % (pz, x))
+    kur = lambda pz: (lambda t: kur_at(t) if pz == "bist" else 1)
+    for x in d["L"]:
+        m = V.get((x["m"], x["s"]))
+        if m:
+            ilerlet(x, m, kur(x["m"]), simdi)
+    d["L"] = sorted((x for x in d["L"] if x["t"] > simdi - 400 * 86400), key=lambda x: (x["t"], -x["guc"]))
+    os.makedirs(klasor, exist_ok=True)
+    yaz_kayit(yol, d)
+    durumlar.sort(key=lambda x: (-piyasalar[x["m"]]["uygun"], -x["guc"]))
+    say = {pz: sum(1 for x in durumlar if x["m"] == pz) for pz in listeler}
+    fiyat = {}
+    for x in d["L"]:
+        if not x.get("c") and "son" in x:
+            fiyat[x["m"] + ":" + x["s"]] = [x["son"], x["sont"]]
+    yaz = {"an": int(simdi), "kurulus": d["kurulus"], "kur": kur_at(simdi), "piyasa": piyasalar, "say": say, "iyi": durumlar[:60], "fiyat": fiyat, "gecmis": GECMIS, "sorun": sorun,
+           "masraf": {"abd": [0.0003, 0.35], "bist": [0.0015, 0], "kripto": [0.0020, 0]},
+           "L": [{k: (float("%.7g" % v) if isinstance(v, float) else v) for k, v in x.items() if k not in ("son", "sont", "f")} for x in d["L"]]}
+    for x, y in zip(d["L"], yaz["L"]):
+        if not x.get("geri") and "g" in x and (x["m"], x["s"]) in V and (not x.get("c") or x["c"]["t"] > simdi - 35 * 86400):
+            y["h"] = izi(x, V[(x["m"], x["s"])])
+    if cikti:
+        gerek = dict.fromkeys([(x["m"], x["s"]) for x in d["L"] if not x.get("geri") or not x.get("c")] + [(x["m"], x["s"]) for x in yaz["iyi"]])
+        with open(cikti.replace(".json", "-mum.json"), "w", encoding="utf-8") as f:
+            json.dump({"%s:%s" % k: [[int(m["t"])] + [float("%.5g" % m[a]) for a in "ohlc"] for m in V[k][-60:]] for k in gerek if k in V}, f, separators=(",", ":"))
+        gec = cikti + ".yeni"
+        with open(gec, "w", encoding="utf-8") as f:
+            json.dump(yaz, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(gec, cikti)
+    return yaz

@@ -1,0 +1,25 @@
+{
+ "guncelleme": "2026-12-28",
+ "not": "Bilinen BIST hisselerinden elle seçilmiş liste; endekslerin tamamı değildir. Her hisse tek kategoride. Günlerinin yarısından çoğunda 5 dakikalık mumları eksik olan, çok az işlem gören hisseler çıkarıldı.",
+ "kategoriler": {
+  "Banka": ["AKBNK", "GARAN", "ISCTR", "YKBNK", "HALKB", "VAKBN", "TSKB", "SKBNK", "ALBRK"],
+  "Sigorta": ["TURSG", "ANSGR", "AKGRT", "AGESA", "ANHYT", "RAYSG"],
+  "Enerji": ["TUPRS", "AYGAZ", "ENJSA", "AKSEN", "ZOREN", "ODAS", "AKENR", "GWIND", "AYDEM", "GESAN", "ASTOR", "SMRTG", "EUPWR", "ALFAS", "CWENE", "ENERY", "NATEN", "AKFYE", "MAGEN"],
+  "Kimya": ["PETKM", "SASA", "HEKTS", "GUBRF", "BAGFS", "AKSA", "ALKIM", "GOODY"],
+  "Sağlık": ["MPARK", "LKMNH", "SELEC", "DEVA", "ECILC", "GENIL", "TNZTP", "ANGEN", "ONCSM"],
+  "Gıda": ["ULKER", "CCOLA", "AEFES", "TATGD", "PNSUT", "TUKAS", "BANVT", "ULUUN", "KAYSE", "KRVGD"],
+  "Bilişim": ["ASELS", "LOGO", "KFEIN", "ARENA", "INDES", "NETAS", "MIATK", "REEDR", "ARDYZ", "LINK", "SDTTR", "FORTE"],
+  "İletişim": ["TCELL", "TTKOM"],
+  "Ulaştırma": ["THYAO", "PGSUS", "TAVHL", "CLEBI", "RYSAS", "GSDHO"],
+  "Turizm": ["MAALT", "AYCES", "TEKTU", "MARTI"],
+  "Metal": ["EREGL", "KRDMD", "ISDMR", "BRSAN", "FROTO", "TOASO", "ARCLK", "VESTL", "VESBE", "TTRAK", "OTKAR", "DOAS", "KARSN", "CEMTS", "SARKY", "KCAER", "ALARK"],
+  "Madencilik": ["TRALT", "TRMET", "TRENJ", "CVKMD", "PRKME"],
+  "İnşaat": ["ENKAI", "ORGE"],
+  "GYO": ["EKGYO", "ISGYO", "TRGYO", "SNGYO", "ALGYO", "HLGYO", "OZKGY", "RYGYO"],
+  "Holding": ["KCHOL", "SAHOL", "SISE", "DOHOL", "TKFEN", "AGHOL", "GLYHO", "BERA", "NTHOL", "ECZYT", "IEYHO"],
+  "Ticaret": ["BIMAS", "MGROS", "SOKM", "MAVI", "TKNSA"],
+  "Tekstil": ["YUNSA", "KORDS", "MNDRS", "SKTAS", "DESA"],
+  "Taş-Toprak": ["OYAKC", "CIMSA", "AKCNS", "KONYA", "BUCIM", "NUHCM", "BTCIM", "GOLTS", "AFYON"]
+ },
+ "adlar": {"THYAO": "Türk Hava Yolları", "ASELS": "Aselsan", "TUPRS": "Tüpraş", "AKBNK": "Akbank", "ASTOR": "Astor Enerji", "YKBNK": "Yapı Kredi", "ISCTR": "İş Bankası", "KCHOL": "Koç Holding", "GARAN": "Garanti BBVA", "BIMAS": "BİM", "EREGL": "Erdemir", "SASA": "Sasa Polyester", "SAHOL": "Sabancı Holding", "TCELL": "Turkcell", "EKGYO": "Emlak Konut", "PGSUS": "Pegasus", "SISE": "Şişecam", "KRDMD": "Kardemir", "VAKBN": "VakıfBank", "BRSAN": "Borusan Boru", "PETKM": "Petkim", "MGROS": "Migros", "FROTO": "Ford Otosan", "TTKOM": "Türk Telekom", "TOASO": "Tofaş", "HALKB": "Halkbank", "GUBRF": "Gübretaş", "TAVHL": "TAV Havalimanları", "ENKAI": "Enka İnşaat", "TKFEN": "Tekfen", "ENERY": "Enerya", "CWENE": "CW Enerji", "TURSG": "Türkiye Sigorta", "SELEC": "Selçuk Ecza", "AEFES": "Anadolu Efes", "MIATK": "Mia Teknoloji", "ENJSA": "Enerjisa", "HEKTS": "Hektaş", "GENIL": "Gen İlaç", "ULKER": "Ülker", "ALARK": "Alarko", "AKSEN": "Aksa Enerji", "AYGAZ": "Aygaz", "CCOLA": "Coca-Cola İçecek", "SOKM": "Şok Marketler", "ECILC": "Eczacıbaşı İlaç", "CIMSA": "Çimsa", "OYAKC": "Oyak Çimento", "DOHOL": "Doğan Holding", "TSKB": "TSKB", "DOAS": "Doğuş Otomotiv", "MPARK": "Medical Park", "MAVI": "Mavi Giyim", "ARCLK": "Arçelik", "VESTL": "Vestel", "OTKAR": "Otokar", "LINK": "Link Bilgisayar", "LOGO": "Logo Yazılım", "TRALT": "Türk Altın"}
+}

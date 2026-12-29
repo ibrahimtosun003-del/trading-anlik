@@ -1,0 +1,15 @@
+{
+  "guncelleme": "2026-12-28",
+  "not": "Bilinen coinlerden elle seçilmiş liste. Bir Türk platformunda alınıp satılabildikleri kontrol edilmedi.",
+  "kategoriler": {
+    "Büyük coinler": ["BTC", "ETH", "XRP", "LTC", "BCH", "XLM"],
+    "Akıllı kontrat ağları": ["SOL", "ADA", "AVAX", "DOT", "NEAR", "ATOM", "TRX", "ALGO", "HBAR", "ETC", "SUI", "APT", "TON", "ICP"],
+    "DeFi": ["UNI", "AAVE", "LINK", "CRV", "LDO", "COMP", "SNX", "CAKE", "PENDLE", "ENA"],
+    "Yapay zekâ": ["FET", "RENDER", "TAO", "GRT", "WLD"],
+    "Oyun": ["SAND", "MANA", "AXS", "GALA", "IMX", "APE"],
+    "Meme coinler": ["DOGE", "SHIB", "PEPE", "FLOKI", "BONK", "WIF"],
+    "Borsa coinleri": ["BNB", "OKB", "CRO"]
+  },
+  "yahoo": {"SUI": "SUI20947", "APT": "APT21794", "TON": "TON11419", "UNI": "UNI7083", "COMP": "COMP5692", "TAO": "TAO22974",
+            "GRT": "GRT6719", "IMX": "IMX10603", "APE": "APE18876", "PEPE": "PEPE24478"}
+}

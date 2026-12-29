@@ -1,0 +1,26 @@
+name: ALL TRADE taraması
+on:
+  schedule:
+    - cron: '11 */3 * * *'   # sıradaki çalışma, süren bitince başlar
+  push:
+    branches: [main]
+    paths: ['akis/tara.py', 'akis/kod/**', '.github/workflows/tara.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tara
+  cancel-in-progress: true
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: kod }
+      - name: Tara
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          git clone -q --depth 1 -b tara "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri
+          git -C veri config user.name "github-actions[bot]" && git -C veri config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -u kod/akis/tara.py veri 335
