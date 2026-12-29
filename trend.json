@@ -1,0 +1,69 @@
+{
+ "an": 1798529279,
+ "bas": "2026-12-30",
+ "bakiye": 300.0,
+ "kurallar": [
+  {
+   "ad": "Bitcoin trendi",
+   "kural": "Fiyat 50 günlük ortalamanın üstündeyse Bitcoin, altındaysa nakit.",
+   "gecmis": {
+    "yil": 18,
+    "dusus": -51,
+    "tut_yil": 1,
+    "tut_dusus": -67
+   },
+   "suphe": "Fark şanstan ayırt edilecek kadar büyük değil; 2022'de %50 kaybetti.",
+   "tut": "Bitcoin'i tutmak",
+   "hedef": [],
+   "deger": 300.0,
+   "tut_deger": 300.0,
+   "poz": [],
+   "islem": [],
+   "egri": [],
+   "son": null
+  },
+  {
+   "ad": "Altın trendi",
+   "kural": "Ay başında fiyat 150 günlük ortalamanın üstündeyse altın fonu, altındaysa nakit.",
+   "gecmis": {
+    "yil": 17,
+    "dusus": -18,
+    "tut_yil": 15,
+    "tut_dusus": -34
+   },
+   "suphe": "Getirisi altını tutmaya yakın; asıl farkı daha küçük düşüş. 2010-2021'de getiri sağlamadı.",
+   "tut": "Altın tutmak",
+   "hedef": [],
+   "deger": 300.0,
+   "tut_deger": 300.0,
+   "poz": [],
+   "islem": [],
+   "egri": [],
+   "son": null
+  },
+  {
+   "ad": "ABD'nin en güçlü 3 hissesi",
+   "kural": "Ay başında son 12 ayda en çok yükselen 3 hisse, eşit pay.",
+   "gecmis": {
+    "yil": 68,
+    "dusus": -50,
+    "tut_yil": 11,
+    "tut_dusus": -25
+   },
+   "suphe": "Bu sonuç şişkin: hisse listesi bugünün başarılı şirketlerinden oluşuyor. Yarıya varan düşüş yaşadı.",
+   "tut": "S&P 500 fonu tutmak",
+   "hedef": [
+    "MRNA",
+    "PANW",
+    "MU"
+   ],
+   "deger": 300.0,
+   "tut_deger": 300.0,
+   "poz": [],
+   "islem": [],
+   "egri": [],
+   "son": null
+  }
+ ],
+ "sorun": []
+}
