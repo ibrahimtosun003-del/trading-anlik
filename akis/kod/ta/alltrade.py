@@ -30,6 +30,12 @@ BOLGE = {"abd": p.NY, "bist": p.TR, "kripto": dt.timezone.utc}
 # dolar karşılığı, risk sınırlarıyla: arastirma/denetim/sinir.py (29.12.2026). sp: aynı dönemde S&P 500 fonu
 GECMIS = {"son": 291, "islem": 104, "kazanan": 46, "dusus": 27, "gun60": [-10, 0, 15], "gun60_art": 46, "deneme": 59, "sp": 394, "sp_dusus": 14}
 
+# Günlük al-sat (kullanıcı istedi, 29.12.2026): aynı alış işareti, piyasa başına günde en çok 1 işlem, stop 1 günlük hareket, aynı gün satış.
+# ABD yok: Midas'ta emir başına 1,50 $ komisyon küçük kasada her kazancı siler. Geçmişi: arastirma/denetim/gunluk.py
+GUN_SAT = {"bist": (17, 30), "kripto": (23, 0)}   # İstanbul saati
+GUN_KALAN = 2 * SAAT
+GECMIS_G = {"son": 156, "islem": 464, "kazanan": 40, "dusus": 81, "ort": -0.24, "masrafsiz": 349, "gun60": [-21, -9, 16], "gun60_art": 32, "deneme": 72}
+
 
 def gunler(mumlar, pz):
     """Günlük özet ve her mumun günü. [(tarih, yüksek, düşük, kapanış)], [gün sırası]"""
@@ -235,6 +241,75 @@ def ilerlet(x, mumlar, kur, simdi):
     x["son"], x["sont"] = yol[-1]["c"] / olcek, int(min(yol[-1]["t"] + SAAT, simdi))
 
 
+def gun_satis(pz, t):
+    """t'nin İstanbul gününde satış anı."""
+    return int(dt.datetime.fromtimestamp(t, p.TR).replace(hour=GUN_SAT[pz][0], minute=GUN_SAT[pz][1], second=0, microsecond=0).timestamp())
+
+
+def gun_sec(yeni, pz, G, simdi):
+    """Bu turda görülen işaretlerin en güçlüsü; bugün bu piyasada alım yapıldıysa ya da satışa 2 saatten az kaldıysa None.
+
+    Zamanı sistemin işareti gördüğü andır: BIST verisi geç geldiği için saat kapanışındaki fiyat alınmış sayılmaz."""
+    sat = gun_satis(pz, simdi)
+    gun = dt.datetime.fromtimestamp(simdi, p.TR).date()
+    if simdi > sat - GUN_KALAN or any(x["m"] == pz and not x.get("iptal") and dt.datetime.fromtimestamp(x["t"], p.TR).date() == gun for x in G):
+        return None
+    a = [x for x in yeni if simdi - x["t"] < SAAT and not any(y["s"] == x["s"] and y["t"] > simdi - 43200 for y in G)]
+    if not a:
+        return None
+    x = max(a, key=lambda x: x["guc"])
+    return {"m": pz, "s": x["s"], "t": int(simdi), "f": x["f"], "atr": x["atr"], "guc": x["guc"], "gun": 1, "sat": sat, "id": "%s-%s-%d-g" % (pz, x["s"], simdi)}
+
+
+def ilerlet_gun(x, mumlar, kur, simdi):
+    """Günlük işlemin alışı, stopu ve aynı gün satışı."""
+    if x.get("c") or x.get("iptal") or not mumlar:
+        return
+    pz, a, sat = x["m"], mumlar[-1], x["sat"]
+    if "g" not in x:
+        d = x.pop("dakika", None)
+        if not d and pz != "bist" and a["t"] + SAAT + 960 > simdi:
+            d = (a["c"], int(simdi))
+        if not d or d[1] >= sat - SAAT:
+            if simdi > x["t"] + 2 * SAAT:
+                x["iptal"] = "fiyat yok"
+            return
+        onc = onceki_kapanis(mumlar, d[1], pz) if pz == "bist" else None
+        if onc and TAVAN <= d[0] / onc - 1 < 0.11:
+            x["iptal"] = "tavan"
+            return
+        x.update(g=d[0], gt=int(d[1]), st=d[0] * (1 - x["atr"]), kg=kur(d[1]))
+    st = x["st"]
+    for m in mumlar:
+        if m["t"] < x["gt"] or m["t"] >= sat:
+            continue
+        if m["l"] <= st:
+            onc = onceki_kapanis(mumlar, m["t"], pz) if pz == "bist" else None
+            if onc and -0.11 < m["h"] / onc - 1 <= -TAVAN:   # tabanda alıcı yok
+                continue
+            x["c"] = {"t": int(min(m["t"] + SAAT, simdi, sat)), "f": min(st, m["o"]), "n": "zarar noktası", "k": kur(m["t"])}
+            return
+    x["son"], x["sont"] = a["c"], int(min(a["t"] + SAAT, simdi))
+    if simdi < sat:
+        if a["t"] <= x["gt"] and simdi > x["gt"] and a["t"] + SAAT > simdi and a["c"] <= st:   # alışın saati henüz bitmedi
+            x["c"] = {"t": int(simdi), "f": a["c"], "n": "zarar noktası", "k": kur(simdi)}
+        return
+    x_c = gun_cikis(x, mumlar, simdi)
+    if x_c:
+        x["c"] = dict(x_c, k=kur(x_c["t"]))
+
+
+def gun_cikis(x, mumlar, simdi):
+    """Gün sonu satışı: satış saatindeki ilk fiyat; seans erken bittiyse günün son fiyatı. Fiyat gelmediyse None."""
+    s = next((m for m in mumlar if x["sat"] <= m["t"] < x["sat"] + SAAT), None)
+    if s:
+        return {"t": x["sat"], "f": s["o"], "n": "gün sonu"}
+    once = [m for m in mumlar if x["gt"] - SAAT < m["t"] < x["sat"]]
+    if once and simdi > x["sat"] + 2400:
+        return {"t": int(min(once[-1]["t"] + SAAT, x["sat"])), "f": once[-1]["c"], "n": "gün sonu"}
+    return None
+
+
 def neden(x, mumlar, uygun):
     """Karar anındaki rakamlar: fiyat, aşılan tepe ya da önceki kapanış, 20 günlük değişim, endeksin ortalamadan farkı."""
     m = [y for y in mumlar if y["t"] + SAAT <= x["t"]]
@@ -354,6 +429,10 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
                     haberli.append((a, s))
             if dur and dur["yon"] and dur["t"] > simdi - 5 * 86400:
                 durumlar.append(dur)
+        if pz in GUN_SAT and u[-1][1]:
+            x = gun_sec(yeni, pz, d.setdefault("G", []), simdi)
+            if x:
+                d["G"].append(x)
         saat = {}
         for x in yeni:
             saat.setdefault(x["t"], []).append(x)
@@ -394,6 +473,22 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
                 ne = neden(x, m, UY[x["m"]])
                 if ne:
                     x["ne"] = ne
+    for x in d.setdefault("G", []):
+        m = V.get((x["m"], x["s"]))
+        if not m:
+            continue
+        if x["m"] == "bist" and "g" not in x and not x.get("iptal") and simdi >= x["t"] + 960:
+            try:
+                d1 = ayristir(getir(URL.replace("1h", "1m") % (x["s"] + ".IS", "1d")), x["s"] + ".IS")
+                y = next((y for y in d1 if y["t"] >= x["t"]), None)
+                if y:
+                    x["dakika"] = (y["o"], int(y["t"]))
+            except p.Hata as h:
+                sorun.append("%s: %s" % (x["s"], h))
+        ilerlet_gun(x, m, kur(x["m"]), simdi)
+        if "ne" not in x and x["m"] in UY:
+            x["ne"] = neden(x, m, UY[x["m"]])
+    d["G"] = [x for x in d["G"] if x["t"] > simdi - 400 * 86400]
     d["elenen"] = [x for x in d.get("elenen", []) if x["t"] > simdi - 3 * 86400][-40:]
     d["L"] = sorted((x for x in d["L"] if x["t"] > simdi - 400 * 86400), key=lambda x: (x["t"], -x["guc"]))
     os.makedirs(klasor, exist_ok=True)
@@ -401,12 +496,24 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
     durumlar.sort(key=lambda x: (-piyasalar[x["m"]]["uygun"], -x["guc"]))
     say = {pz: sum(1 for x in durumlar if x["m"] == pz) for pz in listeler}
     fiyat = {}
-    for x in d["L"]:
+    for x in d["L"] + d["G"]:
         if not x.get("c") and "son" in x:
             fiyat[x["m"] + ":" + x["s"]] = [x["son"], x["sont"]]
     yaz = {"an": int(simdi), "kurulus": d["kurulus"], "kur": kur_at(simdi), "piyasa": piyasalar, "say": say, "iyi": durumlar[:60], "fiyat": fiyat, "gecmis": GECMIS, "sorun": sorun, "elenen": d["elenen"],
            "masraf": {"abd": [0.0003, 0.35], "bist": [0.0015, 0], "kripto": [0.0020, 0]},
            "L": [{k: (float("%.7g" % v) if isinstance(v, float) else v) for k, v in x.items() if k not in ("son", "sont", "f")} for x in d["L"]]}
+    yaz["gecmisG"] = GECMIS_G
+    yaz["G"] = [{k: (float("%.7g" % v) if isinstance(v, float) else v) for k, v in x.items() if k not in ("son", "sont", "f", "dakika")} for x in d["G"]]
+    for x, y in zip(d["G"], yaz["G"]):
+        m = V.get((x["m"], x["s"]))
+        if "g" in x and m and x["t"] > simdi - 35 * 86400:
+            y["h"] = [[int(b["t"])] + [float("%.6g" % b[a]) for a in "hclo"] for b in m if x["gt"] <= b["t"] < x["sat"]]
+            if x.get("c", {}).get("n") == "zarar noktası":   # kişi kendi stopunu daha aşağı koyduysa gün sonu fiyatı gerekir
+                z = gun_cikis(x, m, simdi) if simdi >= x["sat"] else None
+                if z:
+                    y["z"] = dict(z, k=kur(x["m"])(z["t"]))
+                else:
+                    fiyat.setdefault(x["m"] + ":" + x["s"], [m[-1]["c"], int(min(m[-1]["t"] + SAAT, simdi))])
     for x, y in zip(d["L"], yaz["L"]):
         if not x.get("geri") and "g" in x and (x["m"], x["s"]) in V and (not x.get("c") or x["c"]["t"] > simdi - 35 * 86400):
             m = V[(x["m"], x["s"])]
@@ -418,7 +525,7 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
                 else:
                     fiyat.setdefault(x["m"] + ":" + x["s"], [y["h"][-1][2], int(min(m[-1]["t"] + SAAT, simdi))])
     if cikti:
-        gerek = dict.fromkeys([(x["m"], x["s"]) for x in d["L"] if not x.get("geri") or not x.get("c")] + [(x["m"], x["s"]) for x in yaz["iyi"]])
+        gerek = dict.fromkeys([(x["m"], x["s"]) for x in d["G"] if x["t"] > simdi - 7 * 86400] + [(x["m"], x["s"]) for x in d["L"] if not x.get("geri") or not x.get("c")] + [(x["m"], x["s"]) for x in yaz["iyi"]])
         with open(cikti.replace(".json", "-mum.json"), "w", encoding="utf-8") as f:
             json.dump({"%s:%s" % k: [[int(m["t"])] + [float("%.5g" % m[a]) for a in "ohlc"] for m in V[k][-60:]] for k in gerek if k in V}, f, separators=(",", ":"))
         # sayfada geriye kaydırınca görünen kapanmış saatlik mumlar; varlık başına bir dosya, yalnızca açılan grafik indirir
