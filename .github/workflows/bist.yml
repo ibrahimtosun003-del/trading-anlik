@@ -5,7 +5,7 @@ on:
     - cron: '23 10 * * 1-5'  # 13:23, ilk çalışma bitince sırasını alır
   push:
     branches: [main]
-    paths: ['akis/**', '.github/workflows/bist.yml']
+    paths: ['akis/bist.py', 'akis/liste.json', '.github/workflows/bist.yml']
   workflow_dispatch:
 permissions:
   contents: write
