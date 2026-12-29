@@ -91,6 +91,13 @@ def google_url(sem, ad, pz, a, b):
     return "https://news.google.com/rss/search?" + urllib.parse.urlencode(dict(q=q, **dil))
 
 
+def google_toplu(L, adlar, pz):
+    """Birkaç varlığın son bir günü tek sorguda. Sorgu yalnızca ilk adı kullanır, başlık yine sinifla() ile elenir."""
+    ad = [ad_kalibi(s, adlar.get(s, s), pz).replace("\\", "").replace("(?i:", "").replace(")", "").split("|")[0] for s in L]
+    dil = dict(hl="tr", gl="TR", ceid="TR:tr") if pz == "bist" else dict(hl="en-US", gl="US", ceid="US:en")
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode(dict(q="(%s) when:1d" % " OR ".join('intitle:"%s"' % x for x in ad), **dil))
+
+
 def google_oku(veri, sem, ad, pz):
     c = []
     for it in haber._xml(veri).iter("item"):

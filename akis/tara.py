@@ -24,8 +24,9 @@ def main():
     while True:
         bas = time.time()
         try:
+            hs = alltrade.haber_akisi(L, oku("adlar.json"), str(yer / "haberler.json"), bas, alltrade.indir, B)
             d = alltrade.calistir(L, str(yer), str(yer / "alltrade.json"), bas, bellek=B, adlar=oku("adlar.json"), esikler=oku("haber_esik.json"))
-            print(time.strftime("%H:%M:%S"), "%.0f sn" % (time.time() - bas), "kayıt", len(d["L"]), "haber", sum("n" in x for x in d["L"]), "sorun", len(d["sorun"]), d["sorun"][:2], flush=True)
+            print(time.strftime("%H:%M:%S"), "%.0f sn" % (time.time() - bas), "kayıt", len(d["L"]), "haber", sum("n" in x for x in d["L"]), "akış", len(B["haber"]), "sorun", len(d["sorun"] + hs), (d["sorun"] + hs)[:2], flush=True)
             # geçmiş büyümesin diye dalda tek kayıt tutulur; bu dala başka kimse yazmaz
             git(yer, "add", "-A"); git(yer, "commit", "-q", "--amend", "-m", "ALL TRADE taraması")
             if git(yer, "push", "-q", "-f", "origin", "HEAD:tara"):

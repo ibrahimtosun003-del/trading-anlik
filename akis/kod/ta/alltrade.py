@@ -6,8 +6,8 @@ Kural (2025 verisiyle 24 kural x 2 pozisyon sayısı arasından seçildi, sonrad
 - Alış: saatlik kapanış son 20 günün tepesini aşınca, bir sonraki saatin açılışından.
 - Satış: alıştan 2,5 günlük hareket (ATR14) aşağısı ya da 20 işlem günü. Sabit kâr noktası denendi, sonucu kötüleştirdi.
 - Aynı saatte birden çok varsa 20 günlük yükselişi oynaklığına göre en güçlü 3'ü yazılır.
-- Haber fırsatı (kullanıcı istedi): piyasa uygunken o gün haberi olan varlığın saatlik kapanışı, önceki günün kapanışından
-  en az 1 günlük hareket (ATR14) yukarıdaysa. Zarar noktası aynı, en çok 5 işlem günü, kasada en çok 1 haber pozisyonu.
+- Haber fırsatı (kullanıcı istedi): piyasa uygunken o gün haberi olan varlığın son fiyatı, önceki günün kapanışından
+  en az 1 günlük hareket (ATR14) yukarıdaysa; saatin bitmesi beklenmez. Zarar noktası aynı, en çok 5 işlem günü, kasada en çok 1 haber pozisyonu.
   Geçmişte işlem başına küçük kâr çıktı ama rastlantıdan ayrılamadı (arastirma/alltrade/haber*.py).
 Kasa (300 $, en çok 3 pozisyon) sayfada, düğmeye basılan andan itibaren bu sinyallerden hesaplanır.
 """
@@ -106,15 +106,67 @@ def haber_bul(pz, sem, ad, bas, simdi, getir, esik=1, kod=None):
     return max(L, key=lambda h: h["t"]) if len({h["y"] for h in L}) >= esik else None
 
 
+def haber_akisi(listeler, adlar, yol, simdi, getir, bellek):
+    """Son 24 saatin haberleri, bütün varlıklar için. Her turda sıradaki birkaç grup sorulur; hepsi yaklaşık 10-20 dakikada bir döner.
+
+    BIST ve kripto: Google Haberler, 8 adlık toplu sorgu. ABD: SEC 8-K, şirket şirket."""
+    if "haber" not in bellek:
+        try:
+            with open(yol, encoding="utf-8") as f:
+                bellek["haber"] = json.load(f)["L"]
+        except (OSError, ValueError, KeyError):
+            bellek["haber"] = []
+    sira, isler, sorun = bellek.setdefault("sira", {}), [], []
+    for pz, boy, adet in (("bist", 8, 7), ("kripto", 8, 3), ("abd", 1, 30)):
+        L = [s for s, _ in listeler[pz]]
+        ny = dt.datetime.fromtimestamp(simdi, p.NY)
+        if pz == "abd" and not (ny.weekday() < 5 and 6 <= ny.hour < 20) or bellek.get("dur", {}).get(pz, 0) > simdi:
+            continue
+        g = [L[i:i + boy] for i in range(0, len(L), boy)]
+        b = sira.get(pz, 0)
+        isler += [(pz, g[(b + i) % len(g)]) for i in range(min(adet, len(g)))]
+        sira[pz] = (b + adet) % len(g)
+
+    def bir(a):
+        pz, L = a
+        try:
+            if pz == "abd":
+                kod = bellek.get("kod") or haber.sirket_kodlari(getir)
+                bellek["kod"] = kod
+                return [dict(h, m=pz, s=L[0]) for h in gunhaber.sec_oku(getir(haber.SEC % kod[L[0]], haber.SEC_UA), simdi - 86400)] if L[0] in kod else []
+            v = getir(gunhaber.google_toplu(L, adlar[pz], pz))
+            return [dict(h, m=pz, s=s) for s in L for h in gunhaber.google_oku(v, s, adlar[pz].get(s, s), pz)]
+        except p.Hata as x:
+            sorun.append("haber akışı %s: %s" % (pz, x))
+            if "429" in str(x) or "403" in str(x):
+                bellek.setdefault("dur", {})[pz] = simdi + 900
+            return []
+
+    with cf.ThreadPoolExecutor(3) as h:
+        yeni = [x for L in h.map(bir, isler) for x in L]
+    var = {(h["m"], h["s"], h["b"].lower()) for h in bellek["haber"]}
+    for h in yeni:
+        k = (h["m"], h["s"], h["b"].lower())
+        if k not in var and simdi - 86400 < h["t"] <= simdi:
+            var.add(k)
+            bellek["haber"].append({**{a: h[a] for a in ("m", "s", "t", "tur", "b", "y", "l")}, "g": int(simdi)})
+    bellek["haber"] = sorted((h for h in bellek["haber"] if h["t"] > simdi - 86400), key=lambda h: -h["t"])[:300]
+    yaz_kayit(yol, {"an": int(simdi), "L": bellek["haber"]})
+    return sorun
+
+
 def haber_adayi(mumlar, pz, simdi):
-    """(tepki/ATR, atr, önceki seansın bitişi): son kapanmış mum bugünün ve tepki eşiği aşıyorsa."""
+    """(tepki/ATR, atr, önceki seansın bitişi): son fiyat bugünün ve tepki eşiği aşıyorsa."""
     G, sira = gunler(mumlar, pz)
     k = sira[-1] if sira else 0
     g = gostergeler(G, k - 1) if k else None
     if not g or g["atr"] <= 0.005 or G[k][0] != dt.datetime.fromtimestamp(simdi, BOLGE[pz]).date():
         return None
     r = (mumlar[-1]["c"] / G[k - 1][3] - 1) / g["atr"]
-    return (r, g["atr"], int(mumlar[sira.index(k) - 1]["t"] + SAAT)) if r > HABER_ATR else None
+    if r <= HABER_ATR:
+        return None
+    ne = {"f": mumlar[-1]["c"], "tepe": g["tepe"], "onc": G[k - 1][3], "d20": round((mumlar[-1]["c"] / G[max(0, k - 20)][3] - 1) * 100, 1)}
+    return r, g["atr"], int(mumlar[sira.index(k) - 1]["t"] + SAAT), ne
 
 
 def ilerlet(x, mumlar, kur, simdi):
@@ -124,11 +176,14 @@ def ilerlet(x, mumlar, kur, simdi):
     if x.get("c") or not mumlar:
         return
     pz, gun_en = x["m"], x.get("gun", GUN)
-    if "n" in x and "g" not in x:   # haber: tarama anındaki fiyattan; BIST verisi 15 dk geç geldiği için fiyat o anı geçene dek beklenir
+    if "n" in x and "g" not in x:
+        # ABD ve kripto: tarama anındaki fiyat. BIST verisi 15 dk geriden gelir; sinyalin zamanı da veri zamanıdır (x["t"] = şimdi - 15 dk),
+        # alış o andan sonraki ilk dakikanın fiyatıdır: canlı verisi olan birinin o anda göreceği fiyat.
         a = mumlar[-1]
-        if simdi < x["t"] + (960 if pz == "bist" else 0) or a["t"] + SAAT + 960 < simdi:
+        if simdi > x["t"] + 6 * 3600 or "dakika" not in x and (pz == "bist" and simdi < x["t"] + 2400 or a["t"] + SAAT + 960 < simdi):
             return
-        x.update(g=a["c"], gt=int(simdi), st=a["c"] * (1 - ATR_KAT * x["atr"]), kg=kur(simdi))
+        g, gt = x.pop("dakika", None) or (a["c"], int(simdi - (900 if pz == "bist" else 0)))
+        x.update(g=g, gt=gt, st=g * (1 - ATR_KAT * x["atr"]), kg=kur(gt))
     son = [m for m in mumlar if m["t"] >= x["t"] - SAAT + 1]
     if not son:
         return
@@ -273,7 +328,7 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
             yeni += c
             isl[s] = max(isl.get(s, ortak), m[-1]["t"] + 1)
             if adlar and u[-1][1] and acik_mi(pz, simdi):
-                a = haber_adayi(m, pz, simdi)
+                a = haber_adayi(V[(pz, s)], pz, simdi)
                 if a and not any("n" in x and x["s"] == s and x["m"] == pz and x["t"] >= a[2] for x in d["L"]):
                     haberli.append((a, s))
             if dur and dur["yon"] and dur["t"] > simdi - 5 * 86400:
@@ -286,15 +341,17 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
             for x in sorted(v, key=lambda x: -x["guc"])[:max(0, ILK - var)]:
                 d["L"].append(dict(x, id="%s-%s-%d" % (pz, x["s"], t), **({"geri": 1} if t < d["kurulus"] - SAAT * 3 else {})))
         bak = bellek.setdefault("bakis", {})
-        haberli = [h for h in sorted(haberli, reverse=True) if simdi - bak.get((pz, h[1]), 0) > 600][:HABER_EN]
+        haberli = [h for h in sorted(haberli, key=lambda h: -h[0][0]) if simdi - bak.get((pz, h[1]), 0) > 300][:HABER_EN]
         try:
             kod = (bellek.get("kod") or haber.sirket_kodlari(getir)) if pz == "abd" and haberli else None
             bellek["kod"] = kod or bellek.get("kod")
-            for (r, atr, bas), s in haberli:
+            for (r, atr, bas, ne), s in haberli:
                 bak[(pz, s)] = simdi
-                h = haber_bul(pz, s, adlar[pz].get(s, s), bas, simdi, getir, (esikler or {}).get(pz, {}).get(s, 1), kod)
+                an = simdi - (900 if pz == "bist" else 0)   # fiyatın ait olduğu an; o andan sonraki haber sayılmaz
+                h = max((h for h in bellek.get("haber", []) if h["m"] == pz and h["s"] == s and bas <= h["t"] <= an), key=lambda h: h["t"], default=None)
+                h = h or haber_bul(pz, s, adlar[pz].get(s, s), bas, an, getir, (esikler or {}).get(pz, {}).get(s, 1), kod)
                 if h:
-                    d["L"].append({"m": pz, "s": s, "t": int(simdi), "atr": round(atr, 5), "guc": round(r, 3), "gun": HABER_GUN,
+                    d["L"].append({"m": pz, "s": s, "t": int(an), "atr": round(atr, 5), "guc": round(r, 3), "gun": HABER_GUN, "ne": dict(ne, e=round((u[-1][2] / u[-1][3] - 1) * 100, 1)),
                                    "n": {k: h[k] for k in ("t", "tur", "b", "y", "l")}, "id": "%s-%s-%d-h" % (pz, s, simdi)})
         except p.Hata as x:
             sorun.append("haber %s: %s" % (pz, x))
@@ -302,6 +359,14 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
     for x in d["L"]:
         m = V.get((x["m"], x["s"]))
         if m:
+            if x["m"] == "bist" and "n" in x and "g" not in x and simdi >= x["t"] + 960:
+                try:
+                    d1 = ayristir(getir(URL.replace("1h", "1m") % (x["s"] + ".IS", "1d")), x["s"] + ".IS")
+                    y = next((y for y in d1 if y["t"] >= x["t"]), None)
+                    if y:
+                        x["dakika"] = (y["o"], int(y["t"]))
+                except p.Hata as h:
+                    sorun.append("%s: %s" % (x["s"], h))
             ilerlet(x, m, kur(x["m"]), simdi)
             if not x.get("geri") and "ne" not in x and x["m"] in UY:   # bir kez yazılır, sonradan değişmez
                 ne = neden(x, m, UY[x["m"]])
