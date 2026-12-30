@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: bist
   cancel-in-progress: false
@@ -29,3 +30,10 @@ jobs:
           git add -A && git commit -qm "BIST fiyat kaydı" && cd ..
           if [ "$(TZ=Europe/Istanbul date +%H%M)" -lt 1330 ]; then B=14:00; else B=18:25; fi
           python3 -u kod/akis/bist.py veri "$B"
+      # Öğle çalışması bitince akşamkini hemen başlat; zamanlayıcı atlayabiliyor
+      - name: Sıradakini başlat
+        if: ${{ success() || failure() }}
+        env: { GH_TOKEN: '${{ github.token }}', SONUC: '${{ job.status }}' }
+        run: |
+          [ "$SONUC" = success ] || sleep 300
+          if [ "$(TZ=Europe/Istanbul date +%H%M)" -lt 1800 ]; then gh workflow run bist.yml -R "$GITHUB_REPOSITORY" --ref main; fi
