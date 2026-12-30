@@ -12,6 +12,15 @@
   "BTC": {
    "gun": [
     [
+     "2026-12-29",
+     -2.24,
+     "duzenleme",
+     4,
+     "Buying Bitcoin in 2026? Here's how five major crypto platforms compare on fees, wallets, payments and regulation",
+     "International Business Times",
+     "https://news.google.com/rss/articles/CBMihAFBVV95cUxOTWduek5FbVF0dHc3RGlLX0lMT28xYUFyUkpFNF96M0duRW8yX2FCWktOSmN2MFpzbXBEVnVWV0NVaEhwbmMyVkpjTzlXa211aUsycEZsYk9mbWkwbjVRd0lhX25FWmZwNEJIOElJWkdNTFl6MWdmZ3VKU0N6MWVNQV94VG0"
+    ],
+    [
      "2026-12-28",
      0.4,
      "guncelleme",
@@ -31,7 +40,7 @@
     ],
     [
      "2026-09-30",
-     0.65,
+     0.66,
      "etf",
      2,
      "The Time Is Right to Consider These Bitcoin ETFs",
@@ -76,7 +85,7 @@
     ],
     [
      "2026-07-21",
-     0.83,
+     0.85,
      "guncelleme",
      1,
      "Galaxy Launches Bitcoin Quantum Readiness Initiative to Protect Bitcoin's Cryptographic Foundations",
@@ -85,7 +94,7 @@
     ],
     [
      "2026-06-05",
-     -2.62,
+     -2.59,
      "etf",
      1,
      "CME Group Announces First Trades for New Bitcoin Volatility Futures",
@@ -94,7 +103,7 @@
     ],
     [
      "2026-05-29",
-     -0.37,
+     -0.33,
      "etf",
      1,
      "FCTM Breaking News: CFTC Approves U.S. Bitcoin Perpetual Futures Contract and Issues Related Guidance",
@@ -103,12 +112,21 @@
     ],
     [
      "2026-05-22",
-     -2.03,
+     -2.04,
      "etf",
      1,
      "How Weird Are ETFs Getting? Try UFO and Midnight-Bitcoin Funds",
      "WSJ",
      "https://news.google.com/rss/articles/CBMirAFBVV95cUxQa2pDMGhYZWMzOVhxLVFWdG9jd1R5bnFET0VOS0p5YVBFWGE0MlpZSG1ZZ3JRdDNwdTBFR1JIa3dVMUFZcFN6cmlEbHRHQjNVU3ZlWWROSXVHR1JmdEFyeWMxbEtvZG5wN2hZd3N5elpMeDJUT0JvQTQ2TU0ySGNlMVBpZEEtWFdBc2xZVFdwR09GUUhqRGE3c1Y1X19sc0g4cVVLd24yUWgwamRH"
+    ],
+    [
+     "2026-05-05",
+     0.8,
+     "etf",
+     2,
+     "CME Group to Launch Bitcoin Volatility Futures Contracts",
+     "CME Group",
+     "https://news.google.com/rss/articles/CBMiswFBVV95cUxNMEc4VUxXeDdvNkFhd19OOTRBdmdHSHo2Yk9HN0NlX2phRDZTYWVIV2pLZ0Nrek1rY3VLemxOQUVYM2piWXYtVEFRNEdJUGdhTkJvVzNxYVpCQlZJQkdhc19PU3Z3NDFSS2tuUFlUSVhDelhxN2lFM1Z1RXA1OXFTTVBROExNUng2VzJIei1aMkptSkdacFo3T0RHRVJ6NFpCYWdLUHkxOF90aVM5cUNVTVB5SQ"
     ],
     [
      "2026-03-27",
@@ -319,7 +337,7 @@
     ],
     [
      "2025-03-10",
-     -4.15,
+     -4.16,
      "etf",
      1,
      "Spot Bitcoin ETFs: The Struggle Was Worth It",
@@ -367,6 +385,15 @@
   },
   "ETH": {
    "gun": [
+    [
+     "2026-12-29",
+     -2.59,
+     "guvenlik",
+     24,
+     "Ethereum Declines As US Strike In Cuba Halts Momentum",
+     "MarketForces Africa",
+     "https://news.google.com/rss/articles/CBMihwFBVV95cUxQVDYtSlVrUWVjWmxabFJON01QVTQ0OG5YcjJVOTVKeE9iU0Y5UmlvMUZWSDJmeDZJekhaSTRfQXJJeUFXVzlYNS10MUVXYk95a01zdlRnSmxvTTJEaFNFY0hhSmRzMWswUWxtTVkwQ1Fma3hmSzZQZWdKbm5FY3Y5bjBhWEZTTEk"
+    ],
     [
      "2026-12-28",
      -0.0,
@@ -1255,6 +1282,15 @@
   "XRP": {
    "gun": [
     [
+     "2026-12-29",
+     -2.57,
+     "yonetim",
+     4,
+     "XRP Ledger Validator Vet Draws Ethics Review Call Over Foundation Role, xrp.cafe Ties",
+     "BigGo Finance",
+     "https://news.google.com/rss/articles/CBMidkFVX3lxTE42X210eVc1T09jQTB3SnlxOTRNdTgtR3B2dklwbzNaSEdTZUZjak1iNlBCNTI1ZVpleUdpSHFyTjFTdVpQLThhVGx2d2RlR3lCbEo4MFFmeFZpOTRBajBUbVc4dFJISEFsdko4Q0dFanNrU0hvS2c"
+    ],
+    [
      "2026-12-28",
      -1.98,
      "duzenleme",
@@ -1262,6 +1298,15 @@
      "XRP News Today: Long-Term Holders Say Token Is A Ghost Town After Lawsuit Win",
      "Coinpedia",
      "https://news.google.com/rss/articles/CBMitwFBVV95cUxOZ2dwZ19mZm41TWN6bG5oYjU3bkR4aTM3empfOTJ6dzNLR29lc2JmTmVINEY3UE5VRWJ5UVZtVEpfaTA0N3QyeGEtUW5kSHRLam9BVC02UlJLcjF3SDhJNWUyLTZnWkcwdGMtTUN5TXc4cjZLUFA0bFpTNldWNUE4SUpIdDhYemNscnpkdlVlNXAzTS1SQUN1VkNGMWdCOC0tMml1NTVOb2QwNTBSOV9SQlVrSGxUZWPSAbwBQVVfeXFMTjdDVlNhMjRva3l2S1BwRTZZTlNPd0k1NnBubDNGZ3dRMmI0bzZkWW54bnl6TWppLTZiOWVQXzBEUlgtcFBDS0JPLU9NNHN6UzhURXBhU3NGNlhrQjVuZ185NlRVdTd6THB2OTdLRzNnT3lhcmJwWkVSSGpFc0U0OWM2bm8wR1hfTmxfSEtMcHZGQm5ycjdaaUgtcHAwTXFORlVOSDJUZ1d5ZlZrT1dDX1ZQai1FcVpvU2w0UzE"
+    ],
+    [
+     "2026-12-27",
+     0.45,
+     "etf",
+     1,
+     "Micro XRP Futures",
+     "CME Group",
+     "https://news.google.com/rss/articles/CBMicEFVX3lxTE1QRGZmZE9jbG41eklZRWxpNU1kd0liVC1CaTN0d3lmUnlUdXM1Znd5eWRyXzdLMWk2SG54YW5zMk9VTUFOclVjdVZSM2pyWnNvdERtWThIdHN6a01UUUZ6Q3hPNEtKcm5TTS1oYUdkbzg"
     ],
     [
      "2026-12-05",
@@ -1301,7 +1346,7 @@
     ],
     [
      "2026-10-13",
-     -0.39,
+     -0.43,
      "ortaklik",
      1,
      "Ripple, Stripe-owned Privy partner to bring embedded wallets to XRP Ledger",
@@ -1310,7 +1355,7 @@
     ],
     [
      "2026-10-01",
-     -0.31,
+     -0.33,
      "guncelleme",
      3,
      "The Ripple Effect: Groundbreaking Launches Major Flood Protection Project",
@@ -1319,7 +1364,7 @@
     ],
     [
      "2026-09-27",
-     0.66,
+     0.68,
      "arz",
      1,
      "Did XRP Holders Benefit from Ripple’s Buyback?",
@@ -1337,7 +1382,7 @@
     ],
     [
      "2026-09-15",
-     -7.53,
+     -7.52,
      "ortaklik",
      1,
      "Louisville Athletics Announces Strategic Brand Partnership with Ripple Bringing XRP Cryptocurrency to Louisville Basketball",
@@ -1346,7 +1391,7 @@
     ],
     [
      "2026-09-04",
-     -3.21,
+     -3.22,
      "guncelleme",
      2,
      "Florida Athletics Debuts XRP cryptocurrency logo at Ben Hill Griffin Stadium",
@@ -1355,7 +1400,7 @@
     ],
     [
      "2026-08-28",
-     -3.32,
+     -3.33,
      "ortaklik",
      1,
      "An XRP treasury company backed by Ripple is a shareholder vote away from Nasdaq",
@@ -1391,7 +1436,7 @@
     ],
     [
      "2026-07-08",
-     -0.02,
+     -0.01,
      "ortaklik",
      1,
      "Kansas Athletics Announces Strategic Jersey Patch Partnership Featuring XRP Cryptocurrency - University of Kansas",
@@ -1400,7 +1445,7 @@
     ],
     [
      "2026-07-06",
-     0.98,
+     0.96,
      "guncelleme",
      1,
      "Ripple's preliminary crypto asset provider license in Luxembourg upgraded to fully compliant",
@@ -1409,7 +1454,7 @@
     ],
     [
      "2026-06-25",
-     -4.92,
+     -4.98,
      "duzenleme",
      1,
      "Ripple's RLUSD stablecoin goes live in Japan after regulatory approval",
@@ -1436,7 +1481,7 @@
     ],
     [
      "2026-06-11",
-     2.58,
+     2.6,
      "guncelleme",
      1,
      "Ripple launches agentic payment tech tool kit",
@@ -1445,7 +1490,7 @@
     ],
     [
      "2026-06-02",
-     -3.5,
+     -3.57,
      "ortaklik",
      1,
      "Ripple’s RLUSD stablecoin expands to Turkey through three local platforms",
@@ -1454,7 +1499,7 @@
     ],
     [
      "2026-05-19",
-     -1.98,
+     -1.99,
      "guncelleme",
      1,
      "XRP Alliance debuts as Flare, D'CENT link hardware wallets to XRP yield vaults",
@@ -1472,7 +1517,7 @@
     ],
     [
      "2026-05-06",
-     0.15,
+     0.16,
      "ortaklik",
      1,
      "Ripple, JPMorgan and others use XRP Ledger to cash out tokenized Treasurys fund internationally",
@@ -1499,7 +1544,7 @@
     ],
     [
      "2026-04-15",
-     3.28,
+     3.23,
      "ortaklik",
      2,
      "Ripple Custody is the Foundation of Institutional Digital Asset Adoption",
@@ -1517,7 +1562,7 @@
     ],
     [
      "2026-04-01",
-     -0.88,
+     -0.8,
      "guncelleme",
      2,
      "Ripple Treasury Launches the First Treasury Management System With Native Digital Asset Capabilities",
@@ -1598,7 +1643,7 @@
     ],
     [
      "2025-12-01",
-     -2.22,
+     -2.56,
      "duzenleme",
      1,
      "Ripple Secures Major Payments Institution (MPI) License From Singapore Regulator",
@@ -1615,6 +1660,15 @@
      "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOTjBKZVFsUHhqWGV3ZmVyTU96dzMtRXIwOUl6dnZBOUI2bU5ORE16aGUtNm1DRnVRUjJIMV96VkJ5RHkycXhxTFFJNE93bVV0ZVE4SzVwQ180YmszeHlzY2Nhakh1MjF3WVY1d0VrdzlDTUctM3NzMDZhSXk3Q3hTMFdFOFRSZkZ2REN2SngxM3NuSHQ0LV92QnplREVPMHhCSXQzRUZnYzAwV0ozLV92UjRVQVJoZEMwaW4ybFk5M0I"
     ],
     [
+     "2025-11-20",
+     -5.67,
+     "arz",
+     2,
+     "Ripple Explores Native Staking Framework for XRP Ledger Expansion",
+     "CoinMarketCap",
+     "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQZExnaTUxU3pmWHNzQlhzeHVTd3pVUkhjYzdzd0RXckVUOVBVRUJndG55eWl0VDNhNDlqcy1yUUpld3FLcGxKdVVIbjBHYUlqZ0l4d2ltX08zZEVfWm1nU3pKNjk4Y0ZqVGF1YVdwLUdxV2lyXzQ2bFlpd3k1RXBzdUVxeWNpdkdmMlFPNzMtak8zZzA1ZkN6UWJiVHFPRmpLY3MtY0ZUZ1laRms"
+    ],
+    [
      "2025-10-01",
      4.45,
      "yonetim",
@@ -1625,7 +1679,7 @@
     ],
     [
      "2025-09-30",
-     -1.22,
+     -1.23,
      "yonetim",
      1,
      "Ripple CEO has shocking response to CTO's resignation: 'You’re my boss now?'",
@@ -1733,7 +1787,7 @@
     ],
     [
      "2025-08-12",
-     4.23,
+     4.15,
      "ortaklik",
      1,
      "Ripple Improves Stablecoin Payments With Acquisition",
@@ -2714,6 +2768,15 @@
   },
   "SOL": {
    "gun": [
+    [
+     "2026-12-29",
+     -1.92,
+     "etf",
+     4,
+     "Warning Signs for Solana (SOL) as Futures Volume Hits Nearly Three-Year Low",
+     "Kriptofoni",
+     "https://news.google.com/rss/articles/CBMif0FVX3lxTE1qWlN4NDVHSTdIMUN5OU5xaWdfb3gyLUdZYkNzMXdIMUtzakVhaFJieUZaRTVLR2Q2cUVPSjJ6SXQ1UkpOcWVaTElBOGthekJxSVVFdGpTZnZkRVdjNWhCSDJjT2Q2c1FBMTlGZEpmTk5VQzFxNlppOV9LVXpwdlk"
+    ],
     [
      "2026-12-28",
      0.42,
@@ -3800,10 +3863,19 @@
   "ADA": {
    "gun": [
     [
+     "2026-12-29",
+     -1.72,
+     "etf",
+     3,
+     "Volatility Shares Sets 1-for-10 Reverse Splits for XRP, Cardano, Sui and Avalanche ETFs",
+     "PrimeXBT",
+     "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNVG8zUnFBVEdJXzU5SUdudzdVSXpoWldSbkxlQUJ2YUFKcW5pUGhISW9PRS1URWItd3F2QTh3aTBWOHdUYmZfcTA4T1hFbDJmNnZPR0RUWTRHUTJMWjFzTDNtNV9na3habExkY1hjaGJLQm55Sy1pR1hPeWEzWGM0QXFaRnUyUFVjZnZhRnY5Q1RKdEt6WmpQa2NOUHJNUjNKMWlSaGZPcjBydlE"
+    ],
+    [
      "2026-12-28",
      -0.75,
      "guncelleme",
-     2,
+     3,
      "Cardano Preview Completes Protocol Version 12 Hard Fork | WEEX Crypto News",
      "WEEX",
      "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOdG9fUFZ0b1BjQ19XYnEyMlVkWTR0R2tWcVNsTC12aTRSbEk5VkFzT1M4T2RHbVhSVkZINkx0eWl0cUdLQWViZWh6dDVpd293NmpfZTRPNldUa0hwX09GZ1QzdUx4aUdmZm1UdlgyNTJKWmxDTTRZeXh1T2xPQ1hHQ1NtU0lucG45aFlyTkZOTFBOOThZMG1hYTFyRWlPY3NPWlFIeE1Mc3NjQ0YtSmQ0NlhfT3YyYVgy"
@@ -4363,6 +4435,15 @@
   "AVAX": {
    "gun": [
     [
+     "2026-12-29",
+     -2.08,
+     "arz",
+     1,
+     "Avalanche (AVAX) Receives Major Proposal to Change Its Staking Reward System",
+     "Kriptofoni",
+     "https://news.google.com/rss/articles/CBMieEFVX3lxTE5HaENQTVJ1ZFl6VjdFNFJBdmFpNkRPNE15ZjhhWEdYbk0yUzNoM215bGNkLXU2LWQ1OTZvajJjRTJKbjhXMk9LYWdJWkk5RXJiS2VreF83QzM5Vjg3M2JWOEhydkVqSG55WTM0X0dnY1pFbnBaem9GSg"
+    ],
+    [
      "2026-11-12",
      -3.19,
      "duzenleme",
@@ -4702,7 +4783,7 @@
     ],
     [
      "2026-10-08",
-     -5.03,
+     -5.0,
      "guncelleme",
      1,
      "Polkadot Launches USDT-Backed dotUSD Under OpenGov",
@@ -4711,7 +4792,7 @@
     ],
     [
      "2026-09-28",
-     -4.92,
+     -5.0,
      "guncelleme",
      1,
      "Polkadot Launches Identity Solution to Combat Evolving AI",
@@ -4720,7 +4801,7 @@
     ],
     [
      "2026-09-10",
-     -1.19,
+     -1.21,
      "ortaklik",
      1,
      "Polkadot: dotUSD Stablecoin Referendum Goes Live on DOT DAO Governance - 10 Sep 2026",
@@ -4729,7 +4810,7 @@
     ],
     [
      "2026-09-09",
-     -4.96,
+     -5.05,
      "ortaklik",
      1,
      "Polkadot community votes on DOT backed native stablecoin dotUSD",
@@ -4747,7 +4828,7 @@
     ],
     [
      "2026-08-10",
-     -0.81,
+     -0.85,
      "etf",
      4,
      "Grayscale Withdraws ETF Applications for Cardano, Hedera, and Polkadot",
@@ -4765,7 +4846,7 @@
     ],
     [
      "2026-07-04",
-     1.83,
+     1.94,
      "guncelleme",
      1,
      "Moonbeam to pivot from Polkadot to Base, unveils AI agent framework",
@@ -4792,7 +4873,7 @@
     ],
     [
      "2026-04-16",
-     7.66,
+     7.74,
      "guvenlik",
      1,
      "Polkadot-Ethereum Bridge Hack Losses Were 10x Worse Than Reported, Team Admits",
@@ -4828,7 +4909,7 @@
     ],
     [
      "2026-03-06",
-     -2.59,
+     -2.6,
      "etf",
      1,
      "21shares Launches Polkadot ETF (TDOT) in the United States",
@@ -4958,6 +5039,15 @@
   "NEAR": {
    "gun": [
     [
+     "2026-12-29",
+     0.93,
+     "guncelleme",
+     1,
+     "NEAR Protocol Announces 2.13 Upgrade With Post-Quantum Signing",
+     "Coinfomania",
+     "https://news.google.com/rss/articles/CBMikAFBVV95cUxNVzVmX1NEem5IZHFRaW1SaW5rSG1TMlM1dGg4enF6b3ZjQzZpZnRSdnlQUDVkYXNDOUZfbjhYNUZjWXRsSHBtbURGTVVnRkpsTi1jZHdiLVVxM0dOSzU0NHpZZnRteVp6TXlWaTBiUjdXWkZYZDFPVTlDWHdFN2M1NmJnS0Fzd2gyNVltMzI1Szg"
+    ],
+    [
      "2026-12-10",
      -4.32,
      "guncelleme",
@@ -4995,7 +5085,7 @@
     ],
     [
      "2026-10-02",
-     -7.89,
+     -7.86,
      "etf",
      1,
      "Citi Calls For Much Higher BTC, NEAR ETF Goes Live, And More – Weekly Recap",
@@ -5004,7 +5094,7 @@
     ],
     [
      "2026-09-29",
-     4.67,
+     4.61,
      "etf",
      2,
      "Bitwise NEAR ETF Debuts at a Premium in a Crowded US Field",
@@ -5013,7 +5103,7 @@
     ],
     [
      "2026-09-27",
-     0.4,
+     0.43,
      "etf",
      2,
      "NEAR Hits One-Year High, Outpaces Bitcoin After Bitwise Files Final Prospectus For Spot ETF",
@@ -5022,7 +5112,7 @@
     ],
     [
      "2026-09-25",
-     12.0,
+     12.08,
      "etf",
      1,
      "Bitwise NEAR ETF Approved to List and Trade on NYSE Arca",
@@ -5040,7 +5130,7 @@
     ],
     [
      "2026-09-18",
-     5.79,
+     5.82,
      "duzenleme",
      1,
      "SEC Sends Crypto, HYPE ATH, Onchain Rebounds, $NEAR and ZKSnarks",
@@ -5284,7 +5374,7 @@
     ],
     [
      "2026-11-12",
-     -0.33,
+     -0.32,
      "ortaklik",
      1,
      "TRON Network Integrates with Backpack Wallet, Expanding Access to Its Multichain Ecosystem",
@@ -5347,7 +5437,7 @@
     ],
     [
      "2026-09-10",
-     -0.07,
+     -0.08,
      "etf",
      1,
      "Will Canary Capital’s staked TRX ETF launch trigger a TRON supply squeeze?",
@@ -5356,7 +5446,7 @@
     ],
     [
      "2026-09-09",
-     0.17,
+     0.18,
      "etf",
      3,
      "Canary Capital Rolls Out First US ETF That Stakes TRON's TRX",
@@ -5374,7 +5464,7 @@
     ],
     [
      "2026-08-13",
-     -1.04,
+     -1.06,
      "ortaklik",
      1,
      "Justin Sun at Indonesia Blockchain Week 2026: How TRON Plans to Scale Stablecoin Payments",
@@ -5503,6 +5593,15 @@
   },
   "ALGO": {
    "gun": [
+    [
+     "2026-12-29",
+     3.34,
+     "guncelleme",
+     1,
+     "Algorand (ALGO) Launches Post-Quantum Enterprise Wallets for Enhanced Security",
+     "Blockchain News",
+     "https://news.google.com/rss/articles/CBMieEFVX3lxTE9XYlVYNXI2bzNHWWtFdjZzanlWOFlJRlVka0xjelFhU20ySk1LYkJjMDAyVmhhblhhUDJjRTl1aGxSeEhFSTFvd00yRWpka25FWVRSTHFzeUFubkFIVDIxNFFXNXBVWU9idHFXcVM1RFVBQkZFNkdMMw"
+    ],
     [
      "2026-12-28",
      0.49,
@@ -5725,6 +5824,15 @@
   "HBAR": {
    "gun": [
     [
+     "2026-12-29",
+     -3.16,
+     "guncelleme",
+     1,
+     "Bybit to Support Hedera (HBAR) Network Upgrade (Dec 29, 2026)",
+     "Bybit",
+     "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOLW4xcDhDZWU3dmhib25qRjFtNUQ4Zy1mdmxKU05mRGk0QjVveTFDNU5SS2JzMzNUdEZwOTZTWXA4ZDVHUTRSLU85QlpSOENMcEk3NXV0eFFOdXVCelk0dU9sR2lzT2VQZW1COG9uNnhyZG4ybFg4Q3hyc2NIVTNuWG5hNEdDbzZLazZfaE1rYnZvdDBzTFZpTExOZkRRa3ZrMHdRdmUwYlNoeFZobTdHaWpsdFBLZjha"
+    ],
+    [
      "2026-12-28",
      -1.74,
      "guncelleme",
@@ -5771,7 +5879,7 @@
     ],
     [
      "2026-10-29",
-     -0.61,
+     -0.65,
      "guncelleme",
      1,
      "Hedera to Upgrade Testnet to v0.79 on November 4th",
@@ -5798,7 +5906,7 @@
     ],
     [
      "2026-09-29",
-     -11.55,
+     -11.57,
      "guncelleme",
      3,
      "Hedera Launches Office Hours for Scaffold-HBAR Bounty",
@@ -5825,7 +5933,7 @@
     ],
     [
      "2026-09-02",
-     -0.12,
+     -0.15,
      "yonetim",
      1,
      "Phi Pi Omega and Hedera Foundation Demonstrate the Power of Service in Atlanta",
@@ -5834,7 +5942,7 @@
     ],
     [
      "2026-08-11",
-     -1.36,
+     -1.41,
      "guncelleme",
      1,
      "Hedera: Mainnet transitions to Block Stream - Oct 2026",
@@ -5852,7 +5960,7 @@
     ],
     [
      "2026-08-09",
-     -0.27,
+     -0.3,
      "etf",
      2,
      "Grayscale Abruptly Pulls Cardano, Hedera and Polkadot ETF Filings in 190-Second Sweep",
@@ -5861,7 +5969,7 @@
     ],
     [
      "2026-08-05",
-     0.61,
+     0.58,
      "arz",
      1,
      "Taurus Unlocks Full Hedera Stack for 40+ Global Banks to Scale Digital Asset Tokenization",
@@ -5885,15 +5993,6 @@
      "Hedera Exponential Science lawsuit: New York fight over unspent HBAR grant funds",
      "The Cryptonomist",
      "https://news.google.com/rss/articles/CBMifkFVX3lxTE9fUmxJQVRhMjUzcGNrejcyQXFNM1E0eDNRdTlpekQydE1TX05xTUlSUXY0RVJBRm5KdV8wb19rX2tyOXlYb1lpUmlBbVlnMDloN1JLczQ2NzVvT19xRFRrQ0lsVmx5NzZPVWl4LTFmM0VSV09sYnJCNzNVN2d2QQ"
-    ],
-    [
-     "2026-05-05",
-     2.04,
-     "ortaklik",
-     1,
-     "Accenture Backs Hedera to Power the Agentic Economy",
-     "FinTech Magazine",
-     "https://news.google.com/rss/articles/CBMijAFBVV95cUxOZHB1NjJZX1ZHeGhhSTh1dXZNd1k2OVF0Tk50UndWWGtkdXN6ZG9mS3UxNnRtQVEyQlZoWkpXOWdPRGYtbkJBSndMRXY0WlR0ek14V2ltY2plUktpSXJWcTFWS0x0NlJPUWdvakF6bkg1X2JybEd5NTNEeXo0Z1NacUdfWl9IaWFodWN6eA"
     ],
     [
      "2026-03-17",
@@ -6023,7 +6122,7 @@
     ],
     [
      "2025-10-13",
-     3.14,
+     3.06,
      "arz",
      1,
      "Unlocking New Possibilities with Hedera Batch Transactions",
@@ -6032,7 +6131,7 @@
     ],
     [
      "2025-10-08",
-     1.79,
+     1.89,
      "etf",
      1,
      "Litecoin and HBAR ETFs Near Approval",
@@ -6086,7 +6185,7 @@
     ],
     [
      "2025-03-05",
-     -2.1,
+     -2.14,
      "duzenleme",
      1,
      "Grayscale Files for Spot Hedera (HBAR) ETF as SEC Reviews Multiple Altcoin ETF Proposals",
@@ -6148,6 +6247,15 @@
   },
   "SUI": {
    "gun": [
+    [
+     "2026-12-29",
+     -2.69,
+     "etf",
+     2,
+     "Volatility Shares Sets 1-for-10 Reverse Splits for XRP, Cardano, Sui and Avalanche ETFs",
+     "PrimeXBT",
+     "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNVG8zUnFBVEdJXzU5SUdudzdVSXpoWldSbkxlQUJ2YUFKcW5pUGhISW9PRS1URWItd3F2QTh3aTBWOHdUYmZfcTA4T1hFbDJmNnZPR0RUWTRHUTJMWjFzTDNtNV9na3habExkY1hjaGJLQm55Sy1pR1hPeWEzWGM0QXFaRnUyUFVjZnZhRnY5Q1RKdEt6WmpQa2NOUHJNUjNKMWlSaGZPcjBydlE"
+    ],
     [
      "2026-12-28",
      -1.63,
@@ -6790,6 +6898,15 @@
   "UNI": {
    "gun": [
     [
+     "2026-12-29",
+     -3.71,
+     "guncelleme",
+     2,
+     "Uniswap: Lagoon upgrade activates on Unichain and OP Mainnet - 11 Jan 2027",
+     "TradingView",
+     "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOeHBCVlVhM0NUdjdfQzdsX3pGdU1jaU9aX2RsY2trdlZ3cGNldkE4S3hHY01hMjVFbUIxbDkwQUZIRFcxcGpKaTNqNUlJSFRQMWhhcW8wai1lOTk0d1VESFVFRWxuVGdCVXFTaTM0c2RTdEpZa0hjdko4WHRzd2tLSjdPdld1NzhKVThCemlCODZJYm5KZ0dQYU5XSlhXR01jSDROaEFQUnhOWm1wU3Y1YnBEeEllSDE3SC1TeVd2VDI5LTVpZElRSGtIZW9ZR0Fq"
+    ],
+    [
      "2026-12-21",
      -4.2,
      "ortaklik",
@@ -6854,7 +6971,7 @@
     ],
     [
      "2026-11-05",
-     -10.48,
+     -10.53,
      "guncelleme",
      2,
      "ETHBEAT Launches CROPS Guide With Uniswap, Safe, and Tornado Cash",
@@ -6881,7 +6998,7 @@
     ],
     [
      "2026-10-24",
-     -2.1,
+     -1.95,
      "guvenlik",
      1,
      "Third X100 Exploit Transaction Pulls 550,000 X From Uniswap Pool",
@@ -6926,7 +7043,7 @@
     ],
     [
      "2026-10-07",
-     -5.28,
+     -5.29,
      "ortaklik",
      1,
      "Stove Finance and Uniswap Labs Partner to Expand Access to Tokenized Equities",
@@ -6935,7 +7052,7 @@
     ],
     [
      "2026-10-01",
-     1.42,
+     1.45,
      "etf",
      1,
      "CME Group Will Launch Bitcoin Cash and Uniswap Futures on October 19",
@@ -6944,7 +7061,7 @@
     ],
     [
      "2026-09-23",
-     -11.86,
+     -11.8,
      "etf",
      1,
      "CME Adds Bitcoin Cash and Uniswap Futures",
@@ -6953,7 +7070,7 @@
     ],
     [
      "2026-09-22",
-     4.15,
+     4.12,
      "etf",
      7,
      "CME Group to Launch Bitcoin Cash and Uniswap Futures",
@@ -6980,7 +7097,7 @@
     ],
     [
      "2026-09-09",
-     -5.79,
+     -5.83,
      "duzenleme",
      1,
      "Unicoin takes Uniswap to court over UNI trademark dispute",
@@ -6998,7 +7115,7 @@
     ],
     [
      "2026-08-05",
-     4.14,
+     4.15,
      "guncelleme",
      4,
      "Uniswap launches first Robinhood Chain launchpad",
@@ -7214,7 +7331,7 @@
     ],
     [
      "2025-01-31",
-     0.58,
+     0.56,
      "guncelleme",
      1,
      "Uniswap Launches V4 With Customized Pools and Swaps",
@@ -7226,6 +7343,15 @@
   },
   "AAVE": {
    "gun": [
+    [
+     "2026-12-29",
+     -5.23,
+     "guvenlik",
+     2,
+     "Aave DAO votes to spend up to 39,639 ETH on Kelp exploit bad debt",
+     "Cryptonews.net",
+     "https://news.google.com/rss/articles/CBMiVEFVX3lxTFB5bEtKQ1MyTnRMR3laSHRpOGtBelo4X3hGWFZ6NEV1NGxkdm4zeDlsN0RFcXZJSFRJeFJORzdjRGROT0RBamVYd1N0X3JNckcwRXRXNQ"
+    ],
     [
      "2026-12-08",
      5.19,
@@ -7273,7 +7399,7 @@
     ],
     [
      "2026-10-02",
-     -2.04,
+     -1.95,
      "guvenlik",
      2,
      "Crypto hackers exploit third-party Aave tool to steal 114 ETH",
@@ -7282,7 +7408,7 @@
     ],
     [
      "2026-09-29",
-     6.03,
+     5.99,
      "arz",
      1,
      "Aave founder Stani Kulechov considers token burn for Aavenomics 3.0",
@@ -7291,21 +7417,12 @@
     ],
     [
      "2026-08-05",
-     -2.35,
+     -2.36,
      "arz",
      1,
      "Aave And ether.fi Founders Lead Opposition To Ethereum's Staking Yield Burn",
      "The Defiant",
      "https://news.google.com/rss/articles/CBMingFBVV95cUxQS28zbTV3ek5BbV8tX0VTRUVFZXUxMmd0TkNGODdHeUhCSzIwLWRKTnpXWEl6eFRacXgtbmVOZFFqNVR6aEZjNUhDdWd3WG1ZQ0VWUHdvbGJOS09xZDJEcXZkOUhqVWhCeE92cDJrc0tzZmxnQnZmNEg2bVY1NXo1SWx1R0IyZTg0dWxpaFZ5SG8zZHV6MDlYQkQ5VmMxQQ"
-    ],
-    [
-     "2026-07-13",
-     0.61,
-     "guncelleme",
-     1,
-     "Aave Launch Stablecoin Vaults as DeFi Prepares For USD Boom",
-     "Yahoo Finance",
-     "https://news.google.com/rss/articles/CBMioAFBVV95cUxNRVFUSXBPMElVSmttbnRwc1dYajI2eDVFY3JqZm9LQ1JsQ19XSVdRVTZsRUt6eXQwUXZSVjhGX19SM1N4N2NYbk5vZU5VTGpDLTZUTzdfZzE1ZGw2SmxTMDNweTFXRVZIZ0pkOVNnOHNVSnUwMFd1TlN6QWV0ZnJXT09kTzAxUXJqaWV2X25xZW1tNThfU1dGUWxjWmNOUy05"
     ],
     [
      "2026-07-09",
@@ -7399,21 +7516,12 @@
     ],
     [
      "2025-11-27",
-     0.2,
+     0.21,
      "ortaklik",
      1,
      "Klarna’s Stablecoin and Aave’s Neobank App in the On Chain Credit Market",
      "insights4vc | Substack",
      "https://news.google.com/rss/articles/CBMie0FVX3lxTFBQejdSX3Rla2VqSTJsRHZlTUhKMEJ0RmRubmZnOHJ3UF9QZVQwTk1pM1QzcEhYeUhEcEdYT3MyTV9tWEJoeGZIOHU0N293WGxrT09JV3RlbW5GUDg1Z0hSd0pSLXRxM2hBVTFyT0pmWm4tUFBQZHNDVFRFOA"
-    ],
-    [
-     "2025-11-17",
-     -6.52,
-     "guncelleme",
-     1,
-     "Exclusive: Company behind popular crypto lender Aave to launch app in Apple store that offers high-yield returns",
-     "Fortune",
-     "https://news.google.com/rss/articles/CBMikAFBVV95cUxQMG9Dc0lRTmRvUmpOWEMwNEMwY0Zld3l4blFtTndGcWJKcmg3TTlvQ2xERjJvVWw0czBhZXQ5eVd1djVpVmZGS3pEa3U4VlNVaFIxclB0MTFfcXBJR0gtc0NqempSSzRVcDFTWHBHOTFJbzE1WlFIZmF1ZEIwUUZ6YmZJQmQ4UnpEa2hQcTZCdHc"
     ],
     [
      "2025-11-14",
@@ -7474,6 +7582,15 @@
   },
   "LINK": {
    "gun": [
+    [
+     "2026-12-29",
+     -3.51,
+     "ortaklik",
+     2,
+     "South Korea Names Chainlink in Stablecoin Trial with SWIFT",
+     "NameCoinNews",
+     "https://news.google.com/rss/articles/CBMif0FVX3lxTFBILTcwcEtOWEpnaExwYnFHbUNaYW4tSEJIZ0pWUWlCNkNyUnJiY1NtVVB3Mzk4YVRtakZzSW5HeXRoYk5KLW5KQTltWklweEdtMzVaYjJ1MnhGZVVLeXdGMzd6R0tqdTh5eEJZMmpyY3Z6RnpXLWcxaWJKWEZBZUE"
+    ],
     [
      "2026-12-28",
      -1.77,
@@ -8232,6 +8349,15 @@
   "LDO": {
    "gun": [
     [
+     "2026-12-29",
+     -2.16,
+     "guncelleme",
+     9,
+     "Lido Prepares Anti-Quantum Upgrade, Unregistered Validators Face Exit & Lock",
+     "The Crypto Times",
+     "https://news.google.com/rss/articles/CBMisgFBVV95cUxNZkpsZUt0ZlU4NVhLYUJFZm1raFpEcDZQM1NNYVlFX3dEWTZsUU9OSS1jWjk1YThXVXJlQU5xTjc3cVUxTV94cVNEcjBQZC16cGV4eDhucVNwc21OQXRkOG1DcGZKb1BsSzlVb1V0NEJjYWtBUloyU3pUWjJyR3lxNkpRbjNnRGI0VW9kSFNDSkI2TEIyYnFCQWppUXRMREwxV2hlMlJxYzRRYmlYVXpMODZR"
+    ],
+    [
      "2026-12-28",
      -2.94,
      "guncelleme",
@@ -8253,7 +8379,7 @@
      "2026-12-26",
      -1.17,
      "guvenlik",
-     12,
+     13,
      "Lido operator Launchnodes to exit Ethereum validators following security breach",
      "Cryptonews.net",
      "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9WaHh4NnhudEJwR3ExbllNVmU0TkxxUV9NSWJfRGIxR3RTMGx2Zml6VjZnclZodHQxYUJ1VFZsYmJJU2NsYUNfV1QwU0hpY2xoLVNTRmRkTUdTZw"
@@ -9027,7 +9153,7 @@
     ],
     [
      "2026-09-30",
-     1.13,
+     1.17,
      "guncelleme",
      1,
      "Pendle launches fixed-yield market for USDG sta...",
@@ -9081,21 +9207,12 @@
     ],
     [
      "2026-05-08",
-     3.59,
+     3.58,
      "yonetim",
      1,
      "Pendle Council leader disappointed to lose seat but vows to keep fighting for region",
      "Lancashire Telegraph",
      "https://news.google.com/rss/articles/CBMirAFBVV95cUxOSVVZOFM5MHFvZVRnQ2tBTTdHazZPRmdfVGExdUc4Z0xudF94NG5GUmxXWTJ5am0wZW5va2prLWlyeUs5ZzNEdUF6MEs3anhIZ3RBTGwweTk2czVVQ01WYVRyQ2YxTzBrSDhUSi02RUpNaVlzY2dKVTBHbjR5M2FBM21kdkRnbHNwSVE5LU9ZcTM3c19JdGp4T2lRcHlXYUxEYVEtVi1sOC1iUUFn"
-    ],
-    [
-     "2026-05-05",
-     4.76,
-     "ortaklik",
-     1,
-     "Pendle logistics firm invests six figure sum in fleet expansion",
-     "Burnley Express",
-     "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNYzdrRzZkZG5KNTJBR29NamNMNVAybWljaEJKc3lZLUhNM0wzVHJEenFBRm5XaGlrcE5HYm9jSTMxVUlqMU9vWUs0RzB3dDZmY0xrTHUwVVpmR3c3ZC1yem5ycFNtaXdMX25qMHJHakFXaDZsSWZhYXFDTjRoRVR3ZGhEVklRSkxETy13Qmp0cGRkaHA3d0RMZS04LUlzbGNCaW9ka3pjeXFZSnBub1RVQ0U5X3JvNkxOcE5lMXhsTmEyTlBHbVd2cFVvSkM1LVFXWktkckY4R0p5Yzh2X1lzVE1ZZGJtMTNMdkpSZA"
     ],
     [
      "2026-03-29",
@@ -9108,7 +9225,7 @@
     ],
     [
      "2026-02-23",
-     2.66,
+     2.65,
      "ortaklik",
      1,
      "Work to begin on Pendle street improvements as part of £55m East Lancashire investment",
@@ -9162,7 +9279,7 @@
     ],
     [
      "2025-10-25",
-     1.55,
+     1.72,
      "arz",
      1,
      "Boros: Devouring DeFi, CeFi, TradFi, unlocking Pendle's next hundredfold growth engine",
@@ -9189,7 +9306,7 @@
     ],
     [
      "2025-03-01",
-     0.03,
+     -0.01,
      "yonetim",
      1,
      "Pendle appoint new interim chief executive with 20 years experience",
@@ -9451,7 +9568,7 @@
     ],
     [
      "2026-10-27",
-     5.39,
+     5.37,
      "ortaklik",
      1,
      "FET Partners with Elveo Mobile to extend mobile coverage with direct-to-device satellite services",
@@ -9496,7 +9613,7 @@
     ],
     [
      "2026-09-19",
-     0.43,
+     0.33,
      "ortaklik",
      1,
      "Is FET Crypto a Good Investment? Key Factors to Consider",
@@ -9505,7 +9622,7 @@
     ],
     [
      "2026-09-07",
-     5.81,
+     5.95,
      "etf",
      1,
      "Changing The Record: How FET Is Creating Futures",
@@ -9514,7 +9631,7 @@
     ],
     [
      "2026-09-04",
-     -0.41,
+     -0.48,
      "guncelleme",
      1,
      "Paragraf Launches 12-Channel Graphene FET Platform and Real-Time Reader - News",
@@ -9523,12 +9640,21 @@
     ],
     [
      "2026-08-24",
-     5.07,
+     5.11,
      "guncelleme",
      1,
      "FET Auto launches full GAC vehicles into Ghanaian market",
      "Graphic Online",
      "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNSHQwVXRLa200OXdVYk5ZSG1WMVlwd2RpTl9USU11SHNIVFRvVW9EQzZVZ2ZtNko0QklfMklZSXhzTkVpdVdndG1lckV3X2Jpc3NwY3lUVGxXelA0UkZ2ZFRhT0ZTQWVVQnliZG4tbEdYVWFFeGFvTF9zcUlITDFfYmRNQ0tBYkg4bWh1b3lBdGY5c05kQW81Vzd5WkVOeUVYMjM0LWZKQy00cFFvbXdkUGZGOTlYSEU2"
+    ],
+    [
+     "2026-07-13",
+     0.44,
+     "yonetim",
+     1,
+     "Senior Management Appointment to Donegal ETB’s Further Education and Training (FET) Service",
+     "Donegal ETB",
+     "https://news.google.com/rss/articles/CBMixAFBVV95cUxOamxqdEFfRUl1eDl5cmo0ankzRGRnQlRlVzlXd255VHRwMVZvcWxqbU9CbjNBR0VlbGNMSjRzQUhFOUw0VXVnMVlzdXpqUzRBT1ZrcE5TTUI3bnF4ck94a0ZVOU84U1lNTExYeFd1TFJGblZDdFJuTVZRdTRhWERGdERkQkpaOC1XOVdQcXlzMjdQbk5leG9ZWjRkSTJVYWlaMW9LVlFfNlo5LWs3bkxDWU9mOFVIUGZoeGhadFlZRFZHZ1g2"
     ],
     [
      "2026-07-02",
@@ -9541,7 +9667,7 @@
     ],
     [
      "2026-06-29",
-     -1.12,
+     -1.06,
      "ortaklik",
      1,
      "Swansea City announce new sleeve partnership with ASI:One by Fetch.ai",
@@ -9568,7 +9694,7 @@
     ],
     [
      "2026-04-01",
-     -0.47,
+     -0.27,
      "yonetim",
      1,
      "ASI Alliance Can Rebuild Google’s Secret Quantum Circuit, CEO Ben Goertzel Says",
@@ -9613,7 +9739,7 @@
     ],
     [
      "2025-08-27",
-     -0.54,
+     -0.53,
      "yonetim",
      1,
      "Cavan resident appointed principal of leading FET college",
@@ -9667,7 +9793,7 @@
     ],
     [
      "2025-02-18",
-     -1.84,
+     -1.9,
      "guncelleme",
      2,
      "FET Unveils Next-Gen Work Class ROV",
@@ -9947,7 +10073,7 @@
     ],
     [
      "2026-09-18",
-     -1.8,
+     -1.85,
      "guncelleme",
      1,
      "Sam Altman's Worldcoin just launched a global stablecoin app: What to know",
@@ -9965,7 +10091,7 @@
     ],
     [
      "2026-06-04",
-     4.18,
+     4.33,
      "duzenleme",
      1,
      "Worldcoin deletes Kenyans’ biometric data after court order",
@@ -9992,7 +10118,7 @@
     ],
     [
      "2025-10-17",
-     1.25,
+     1.19,
      "ortaklik",
      1,
      "Mythical Games Integrates Worldcoin ID Tech in New Funding Round",
@@ -10010,7 +10136,7 @@
     ],
     [
      "2025-05-21",
-     2.63,
+     2.5,
      "ortaklik",
      1,
      "Worldcoin Orb Identity Verification Device Faces Headwinds In Mass Adoption",
@@ -10028,7 +10154,7 @@
     ],
     [
      "2025-05-05",
-     -8.44,
+     -8.37,
      "duzenleme",
      1,
      "High Court Declares Worldcoin’s Activities Illegal, Orders Biometric Data Deletion",
@@ -10037,7 +10163,7 @@
     ],
     [
      "2025-05-02",
-     -2.24,
+     -2.15,
      "guncelleme",
      1,
      "Worldcoin launches Orb and a manufacturing facility in Texas, U.S.",
@@ -10046,7 +10172,7 @@
     ],
     [
      "2025-05-01",
-     2.0,
+     1.89,
      "guncelleme",
      1,
      "Worldcoin Launches in US with $WLD Tokens and Visa Card Plans",
@@ -10055,7 +10181,7 @@
     ],
     [
      "2025-04-30",
-     3.1,
+     3.3,
      "guncelleme",
      1,
      "Sam Altman-backed Worldcoin cryptocurrency launches in the US",
@@ -10064,7 +10190,7 @@
     ],
     [
      "2025-04-15",
-     -3.07,
+     -3.34,
      "duzenleme",
      1,
      "Huwag Dito! List of Countries Where Worldcoin is Banned or Investigated",
@@ -10073,7 +10199,7 @@
     ],
     [
      "2025-03-14",
-     3.64,
+     3.79,
      "duzenleme",
      1,
      "SEC: Worldcoin Not Registered in the Philippines; Company Claims No Need for Registration",
@@ -10082,7 +10208,7 @@
     ],
     [
      "2025-03-05",
-     5.4,
+     5.35,
      "duzenleme",
      1,
      "High Court to Deliver Judgment on Worldcoin Case in May 2025",
@@ -10187,7 +10313,7 @@
     ],
     [
      "2026-10-17",
-     -0.3,
+     -0.37,
      "guncelleme",
      1,
      "Axie Infinity to Launch Terrariums: Halloween 2026 on October 24th",
@@ -10253,6 +10379,15 @@
   },
   "GALA": {
    "gun": [
+    [
+     "2026-12-29",
+     -0.41,
+     "guvenlik",
+     1,
+     "Gala Games Restores GALA Transfers on Ethereum After Breach",
+     "Coinfomania",
+     "https://news.google.com/rss/articles/CBMijAFBVV95cUxNVmV5VzlXelVoT1VnVWxhQ1hwcXdKZjROOUlZcnhVTTVkTHB1dE9CRl85OXoyVUVUNlNOVXVUbFlpU2xhZXhMUTJzUlFRdjEtLWpzanVMWGg3QjYzTmg1RHZ4MElWTU53ckRWLW45LUlFU0xRMW15Mkg4bWd4ZWY0WlNFYVNuVG9CMXpKag"
+    ],
     [
      "2026-12-22",
      -10.18,
@@ -10385,6 +10520,15 @@
   },
   "DOGE": {
    "gun": [
+    [
+     "2026-12-29",
+     -3.11,
+     "etf",
+     1,
+     "Bitwise Pulls the Plug on Dogecoin ETF Less Than a Year After Debut",
+     "BigGo Finance",
+     "https://news.google.com/rss/articles/CBMidkFVX3lxTE9EcHRtWW93QUFjdV8ySUp1UFZSbk91YmZuRXRNaUsxZEE5MnJNYkJUVUhncjhHWUJhQ0MzaEVqMy0xVkRTcGhveHhHaHJCRWtOdWpHVlhWX1lqT2xpTXNvSDF2RG9QX3dtZFUxQzA3ZGRaTjlod0E"
+    ],
     [
      "2026-12-28",
      -1.45,
@@ -11469,6 +11613,15 @@
   "BNB": {
    "gun": [
     [
+     "2026-12-29",
+     -1.41,
+     "etf",
+     5,
+     "Trade Futures & Win This December: Complete Tasks to Share 200 BNB in Rewards!",
+     "Binance",
+     "https://news.google.com/rss/articles/CBMikAFBVV95cUxPUGI5czVZZjZfcExHRWJaS2tMZF9hcjhCTmdQZUxNbDNCTUp6d1RwWFAzYm9xbUtDWHM0UGhHdi1fTXNfclRaZFRkQ0MwYWVJREl0QW03S0d5RjUtSmw2V2g0VUh6SHFySTJxNnE2MFRJdGM0S0lKXzhJWTYyUlJXN3gxa1M0VkNrV2gxMm5NekE"
+    ],
+    [
      "2026-12-28",
      0.1,
      "guncelleme",
@@ -11481,7 +11634,7 @@
      "2026-12-27",
      0.49,
      "guncelleme",
-     3,
+     4,
      "BNB Chain unveiled a four-stage post-quantum se...",
      "Pluang",
      "https://news.google.com/rss/articles/CBMigAFBVV95cUxNUm1sVXZMVEE3dzY1RGVuLTJWMGJobk91LXkyMWdEYWhIWU5Bc3FoR3VFZ0RyWGJiY0pmSV9LMm1uTVMza1ZHQy1IS2huZUhranR0alg4YUZ3SWEtS2dRVUNuRjMwXzhOTFRKTDhUc0lKQk8xYlNrSFZLcFJRSXVxUg"
@@ -12335,7 +12488,7 @@
     ],
     [
      "2026-09-15",
-     -1.62,
+     -1.82,
      "guncelleme",
      2,
      "Cronos Rebrands Trading App as Ult, CEO Ryan Wyatt Unveils New CRO Strategy",
@@ -12344,7 +12497,7 @@
     ],
     [
      "2026-08-30",
-     2.97,
+     2.96,
      "guvenlik",
      1,
      "Cronos Network pauses following Tectonic lending protocol exploit",
@@ -12353,7 +12506,7 @@
     ],
     [
      "2026-07-22",
-     0.24,
+     0.21,
      "guncelleme",
      1,
      "DeFi & L1L2 — 🚀 Cronos App launched its beta; Tokenized share of U.S. equities trading volume hit 8-month low",
@@ -12380,7 +12533,7 @@
     ],
     [
      "2025-10-02",
-     2.76,
+     2.64,
      "ortaklik",
      1,
      "Cronos integrates Morpho to boost DeFi lending and tokenization",
@@ -12389,7 +12542,7 @@
     ],
     [
      "2025-09-30",
-     2.59,
+     2.6,
      "ortaklik",
      1,
      "Cronos Partners with AWS to Accelerate Institutional Tokenization, RWA Adoption",
