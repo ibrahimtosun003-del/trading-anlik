@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: tara
   cancel-in-progress: true
@@ -24,3 +25,10 @@ jobs:
           git clone -q --depth 1 -b tara "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri
           git -C veri config user.name "github-actions[bot]" && git -C veri config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 -u kod/akis/tara.py veri 335
+      # GitHub zamanlanmış çalışmaları sık atlıyor; biten tarama sıradakini kendisi başlatır
+      - name: Sıradakini başlat
+        if: ${{ success() || failure() }}
+        env: { GH_TOKEN: '${{ github.token }}', SONUC: '${{ job.status }}' }
+        run: |
+          [ "$SONUC" = success ] || sleep 300
+          gh workflow run tara.yml -R "$GITHUB_REPOSITORY" --ref main
