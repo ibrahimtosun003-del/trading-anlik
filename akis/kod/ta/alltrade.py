@@ -36,8 +36,11 @@ GUN_SAT = {"bist": (17, 30), "kripto": (23, 0)}   # İstanbul saati
 GUN_KALAN = 2 * SAAT
 # Günün adayı (kullanıcı istedi: her gün işlem açılsın): o gün işaret çıkmadıysa endeks şartı aranmadan en güçlü varlık. Saatler İstanbul, dakika olarak.
 ADAY = (("bist", 705, 930), ("kripto", 1140, 1260))
-GECMIS_G = {"son": 76, "islem": 767, "kazanan": 38, "dusus": 88, "ort": -0.32, "masrafsiz": 289, "gun60": [-31, -11, 16], "gun60_art": 24, "deneme": 90,
-            "isaret": {"n": 464, "ort": -0.24}, "aday": {"n": 304, "ort": -0.45}}
+# Kullanıcı kabul etti (31.12.2026): BIST'te o gün %5 ve üstü yükselmiş hisse alınmaz; akşam yalnızca o gün artıda olan coin seçilir.
+# Kanıt: arastirma/izleme/bulgular.md
+YUKSELMIS = 0.05
+GECMIS_G = {"son": 124, "islem": 758, "kazanan": 40, "dusus": 82, "ort": -0.20, "masrafsiz": 462, "gun60": [-24, -9, 17], "gun60_art": 28, "deneme": 94,
+            "isaret": {"n": 460, "ort": -0.15}, "aday": {"n": 301, "ort": -0.28}}   # arastirma/izleme/son.py; sınırlar aynı veride bulundu, iyimser
 
 
 def gunler(mumlar, pz):
@@ -92,10 +95,10 @@ def tara(sembol, mumlar, pz, uygun, bas):
             continue
         yon = m["c"] > g["o20"] > g["o50"] and g["atr"] > 0.005
         if m["t"] >= bas and j >= 0 and uygun[j][1] and yon and m["c"] > g["tepe"] >= mumlar[i - 1]["c"]:
-            c.append({"m": pz, "s": sembol, "t": int(m["t"] + SAAT), "f": m["c"], "atr": round(g["atr"], 5), "guc": round(g["guc"], 3)})
+            c.append({"m": pz, "s": sembol, "t": int(m["t"] + SAAT), "f": m["c"], "atr": round(g["atr"], 5), "guc": round(g["guc"], 3), "gi": round(m["c"] / G[k - 1][3] - 1, 4)})
         if i == len(mumlar) - 1:
             durum = {"m": pz, "s": sembol, "f": m["c"], "t": int(m["t"] + SAAT), "yon": yon, "esik": g["tepe"], "guc": round(g["guc"], 3), "atr": round(g["atr"] * 100, 2),
-                     "ust": m["c"] > g["tepe"], "d20": round((m["c"] / G[max(0, k - 20)][3] - 1) * 100, 1)}
+                     "ust": m["c"] > g["tepe"], "gi": round(m["c"] / G[k - 1][3] - 1, 4), "d20": round((m["c"] / G[max(0, k - 20)][3] - 1) * 100, 1)}
     return c, durum
 
 
@@ -249,6 +252,11 @@ def gun_satis(pz, t):
     return int(dt.datetime.fromtimestamp(t, p.TR).replace(hour=GUN_SAT[pz][0], minute=GUN_SAT[pz][1], second=0, microsecond=0).timestamp())
 
 
+def gunici_uygun(pz, gi, aday=0):
+    """Önceki kapanışa göre değişim alış sınırına uyuyor mu?"""
+    return gi < YUKSELMIS if pz == "bist" else gi > 0 or not aday
+
+
 def gun_sec(yeni, pz, G, simdi):
     """Bu turda görülen işaretlerin en güçlüsü; bugün bu piyasada alım yapıldıysa ya da satışa 2 saatten az kaldıysa None.
 
@@ -257,7 +265,7 @@ def gun_sec(yeni, pz, G, simdi):
     gun = dt.datetime.fromtimestamp(simdi, p.TR).date()
     if simdi > sat - GUN_KALAN or any(x["m"] == pz and not x.get("iptal") and not x.get("aday") and dt.datetime.fromtimestamp(x["t"], p.TR).date() == gun for x in G):
         return None
-    a = [x for x in yeni if simdi - x["t"] < SAAT and not any(y["s"] == x["s"] and y["t"] > simdi - 43200 for y in G)]
+    a = [x for x in yeni if simdi - x["t"] < SAAT and gunici_uygun(pz, x["gi"]) and not any(y["s"] == x["s"] and y["t"] > simdi - 43200 for y in G)]
     if not a:
         return None
     x = max(a, key=lambda x: x["guc"])
@@ -273,7 +281,7 @@ def gun_aday(durum, G, simdi):
     for pz, bas, son in ADAY:
         if not bas <= z.hour * 60 + z.minute <= son or not acik_mi(pz, simdi):
             continue
-        a = [x for x in durum.get(pz, []) if simdi - x["t"] < 1.5 * SAAT and x["atr"] > 0.5 and not any(y["s"] == x["s"] for y in bugun)]
+        a = [x for x in durum.get(pz, []) if simdi - x["t"] < 1.5 * SAAT and x["atr"] > 0.5 and gunici_uygun(pz, x["gi"], 1) and not any(y["s"] == x["s"] for y in bugun)]
         if a:
             x = max(a, key=lambda x: (x["yon"], x["guc"]))
             return {"m": pz, "s": x["s"], "t": int(simdi), "f": x["f"], "atr": round(x["atr"] / 100, 5), "guc": x["guc"], "gun": 1, "aday": 1,
@@ -297,6 +305,9 @@ def ilerlet_gun(x, mumlar, kur, simdi):
         onc = onceki_kapanis(mumlar, d[1], pz) if pz == "bist" else None
         if onc and TAVAN <= d[0] / onc - 1 < 0.11:
             x["iptal"] = "tavan"
+            return
+        if onc and not gunici_uygun(pz, d[0] / onc - 1):   # veri gecikirken yükseldi
+            x["iptal"] = "yükselmiş"
             return
         x.update(g=d[0], gt=int(d[1]), st=d[0] * (1 - x["atr"]), kg=kur(d[1]))
     st = x["st"]
