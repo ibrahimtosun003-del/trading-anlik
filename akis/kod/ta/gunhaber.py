@@ -50,7 +50,7 @@ BELIRSIZ = {"SUI", "GALA", "COMP", "PEPE", "ATOM", "XLM", "IMX", "SAND", "APT", 
 KRIPTO_SOZ = r"crypto|token|blockchain|network|protocol|\bLabs\b|foundation|\bDAO\b|DeFi|meme ?coin|\bcoin\b|web3|stablecoin|staking|\bETF"
 
 
-BASKA_VARLIK = {"ETH": r"Ethereum Classic", "BTC": r"Bitcoin Cash|Bitcoin SV|Bitcoin\.Tax|Brasil Bitcoin|Bitcoin Magazine"}   # adı içeren ama başka bir varlığı ya da kurumu anlatan sözler
+BASKA_VARLIK = {"ULKER": r"(?:Vural|Murat|Sabri|Ali|Yahya|Şef) Ülker", "ETH": r"Ethereum Classic", "BTC": r"Bitcoin Cash|Bitcoin SV|Bitcoin\.Tax|Brasil Bitcoin|Bitcoin Magazine"}   # adı içeren ama başka bir varlığı ya da kurumu anlatan sözler
 KOD_KELIME = {"KONYA", "AFYON", "LINK", "LOGO", "FORTE", "ARENA", "MAVI", "DESA", "MARTI", "AKSA", "BERA", "DEVA", "GOODY", "TRENJ"}   # kodu günlük bir kelime olanlar
 
 
@@ -112,7 +112,7 @@ def google_oku(veri, sem, ad, pz):
     c = []
     for it in haber._xml(veri).iter("item"):
         yay = haber.temiz(it.findtext("source")) or "bilinmiyor"
-        baslik = haber.temiz(it.findtext("title")).removesuffix(" - " + yay)
+        baslik = haber.temiz((it.findtext("title") or "").replace("*", " ")).removesuffix(" - " + yay)
         link, tur = haber.link_temizle(it.findtext("link")), sinifla(baslik, sem, ad, pz)
         try:
             z = haber.email.utils.parsedate_to_datetime(it.findtext("pubDate") or "")
