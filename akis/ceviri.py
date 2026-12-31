@@ -4,7 +4,7 @@ Sayılar, yüzdeler, hisse kodları ve yön korunmamışsa çeviri yazılmaz; sa
 python3 ceviri.py <depo> <ceviri dalının klasörü> <kaç dakika>"""
 import collections, json, pathlib, re, subprocess, sys, time, urllib.request
 SUNUCU, ARALIK, SAKLA = "http://127.0.0.1:8080", 60, 14 * 86400
-SURUM = 1   # istem değişip eski çeviriler yenilensin istenirse artır
+SURUM = 2   # istem ya da model değişince artır: eski çeviriler sırayla yenilenir, o arada görünmeye devam eder
 
 ISTEM = """Finans haberi çevirmenisin. Verilen İngilizce haber başlığını doğal, kolay anlaşılır Türkçeye çevir. Okuyan İngilizce bilmiyor ve bu başlığa bakarak yatırım kararı verebilir.
 Kurallar:
@@ -13,7 +13,8 @@ Kurallar:
 - Şirket, coin, kurum, ürün ve kişi adları ile hisse kodları olduğu gibi kalsın. Türkçe ekler kesme işaretiyle gelsin: Bitcoin'in, Nvidia'nın.
 - 21Shares, 1inch gibi rakamla başlayan adları çevirme. Bütün sayılar rakamla kalsın, Türkçe yazılsın: 3 stocks = 3 hisse; 2.5x = 2,5 kat; $7.4 Billion = 7,4 milyar dolar; $400,000 = 400.000 dolar; $80K = 80.000 dolar; 25% = %25; $1.05 = 1,05 dolar.
 - Her kelimenin ilk harfini büyütme; normal cümle gibi yaz.
-Terimler: stock, shares = hisse; earnings = bilanço; revenue = gelir; dividend = temettü; buyback = geri alım; price target = hedef fiyat; upgrade/downgrade (analist) = not artırımı/not indirimi; undervalued/overvalued = ucuz/pahalı; rally = yükseliş; surge, jump = sert yükselmek; drop, slide, fall = düşmek; plunge, tumble = sert düşmek; bounce = toparlanmak; outflow/inflow = para çıkışı/para girişi; holdings = elde tutulan miktar; bullish/bearish = yükseliş beklentili/düşüş beklentili; token burn = token yakımı; token unlock = kilit açılışı; hack, exploit = siber saldırı; mainnet = ana ağ; upgrade (ağ) = güncelleme; staking = staking; stablecoin = stablecoin; futures = vadeli işlem; spot ETF = spot ETF; treasury firm = hazinesinde coin tutan şirket; Bitcoin treasury = Bitcoin hazinesi; lawsuit = dava; settlement = uzlaşma; Fed rate cut = Fed faiz indirimi; Wall Street = Wall Street; layoffs = işten çıkarma."""
+Terimler: stock, shares = hisse; earnings = bilanço; revenue = gelir; dividend = temettü; buyback = geri alım; price target = hedef fiyat; upgrade/downgrade (analist) = not artırımı/not indirimi; undervalued/overvalued = ucuz/pahalı; rally = yükseliş; surge, jump = sert yükselmek; drop, slide, fall = düşmek; plunge, tumble = sert düşmek; bounce = toparlanmak; outflow/inflow = para çıkışı/para girişi; holdings = elde tutulan miktar; bullish/bearish = yükseliş beklentili/düşüş beklentili; token burn = token yakımı; token unlock = kilit açılışı; hack, exploit = siber saldırı; mainnet = ana ağ; upgrade (ağ) = güncelleme; staking = staking; stablecoin = stablecoin; futures = vadeli işlem; spot ETF = spot ETF; treasury firm = hazinesinde coin tutan şirket; Bitcoin treasury = Bitcoin hazinesi; lawsuit = dava; settlement = uzlaşma; Fed rate cut = Fed faiz indirimi; Wall Street = Wall Street; layoffs = işten çıkarma; co-founder = kurucu ortak; retail = bireysel yatırımcı; X to do Y = X, Y yapacak (henüz olmadı); with one catch = ama bir ayrıntı var.
+Başlıktaki geçmiş zaman geçmiş kalsın: left, fell, hit = çıktı, düştü, ulaştı. Bugünün tarihi: """
 ORNEK = [("Tesla Stock Slides 4% After Deliveries Miss Estimates", "Teslimatlar tahminlerin altında kalınca Tesla hissesi %4 düştü"),
          ("Why Is Solana Lagging Ethereum Despite $1.2B in ETF Inflows?", "ETF'lere 1,2 milyar dolar girmesine rağmen Solana neden Ethereum'un gerisinde kalıyor?"),
          ("Apple (AAPL) Could Fall Below $180, Analyst Warns", "Analist uyardı: Apple (AAPL) 180 doların altına düşebilir")]
@@ -62,6 +63,9 @@ def hata(b, t):
     if re.search(r"[\u0400-\u04ff\u0600-\u06ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", t):
         return "yabancı harf"
     a, c = sayilar(b, 0), sayilar(t, 1)
+    for k, w in enumerate("bir iki üç dört beş altı yedi sekiz dokuz on".split(), 1):   # "3 hisse" yerine "üç hisse" de doğrudur
+        if a[float(k)] > c[float(k)] and re.search(r"\b" + w + r"\b", t, re.I):
+            c[float(k)] = a[float(k)]
     if a - c:
         return "sayı eksik ya da farklı: " + ", ".join("%g" % x if isinstance(x, float) else x for x in (a - c))
     if c - a and not YAZI.search(b):
@@ -81,14 +85,14 @@ def hata(b, t):
     u, d, y, s = (re.search(x, z, re.I) for x, z in ((UP, b), (DN, b), (YK, t), (DS, t)))
     if u and not d and s and not y or d and not u and y and not s:
         return "yön ters olabilir"
-    if ("?" in b) != ("?" in t):
+    if b.endswith("?") and "?" not in t or "?" in t and "?" not in b and not re.search(r"\b(why|how|what|where|when|who|which)\b", b, re.I):
         return "soru işareti"
     return None
 
 
 # ---- model
 def sor(b, uyari=None):
-    m = [{"role": "system", "content": ISTEM}]
+    m = [{"role": "system", "content": ISTEM + time.strftime("%d.%m.%Y") + "."}]
     for a, c in ORNEK:
         m += [{"role": "user", "content": a}, {"role": "assistant", "content": c}]
     m.append({"role": "user", "content": b + ("\n\n(Dikkat, önceki çeviride sorun vardı: %s. Yalnızca düzeltilmiş başlığı yaz.)" % uyari if uyari else "")})
@@ -163,10 +167,10 @@ def main():
     depo, yer, bitis = sys.argv[1], pathlib.Path(sys.argv[2]), time.time() + 60 * float(sys.argv[3])
     D = oku(yer / "durum.json", {})
     if D.get("surum") != SURUM:
-        D = {"surum": SURUM, "yok": {}, "gor": {}}
+        D = {"surum": SURUM, "yok": {}, "gor": D.get("gor", {}), "yenile": sorted(D.get("gor", {}))}
     # başlık -> çeviri; güncel ve geçmiş ayrı dosyada, sayfa geçmişi yalnızca gerekince indirir
-    T = {**oku(yer / "ceviri-gecmis.json", {}).get("T", {}), **oku(yer / "ceviri.json", {}).get("T", {})} if D["gor"] else {}
-    aksama = 0
+    T = {**oku(yer / "ceviri-gecmis.json", {}).get("T", {}), **oku(yer / "ceviri.json", {}).get("T", {})}
+    aksama, Y = 0, set(D.get("yenile", [])) & set(T)   # Y: önceki sürümün çevirileri
     while True:
         bas = time.time(); n = 0
         git(depo, "fetch", "-q", "--depth", "1", "origin", "+refs/heads/main:refs/remotes/origin/main", "+refs/heads/tara:refs/remotes/origin/tara")
@@ -174,6 +178,7 @@ def main():
         for b in yeni + eski:
             D["gor"][b] = int(bas)
         sira = [b for b in yeni + eski if b not in T and b not in D["yok"]]
+        sira += [b for b in yeni + eski if b in Y and b not in D["yok"]]
         for b in sira:   # bir turda en çok bir dakika; sonra yeni haber var mı diye bakılır
             if time.time() - bas > ARALIK:
                 break
@@ -185,13 +190,14 @@ def main():
                 if aksama > 5:
                     sys.exit("Model çalışmıyor")
                 time.sleep(5); continue
-            n += 1
+            n += 1; Y.discard(b)
             if t:
                 T[b] = t
             else:
-                D["yok"][b] = h; print("ÇEVRİLMEDİ (%s): %s" % (h, b), flush=True)
+                D["yok"][b] = h; T.pop(b, None); print("ÇEVRİLMEDİ (%s): %s" % (h, b), flush=True)
         for b in [b for b, z in D["gor"].items() if z < bas - SAKLA]:
-            D["gor"].pop(b); T.pop(b, None); D["yok"].pop(b, None)
+            D["gor"].pop(b); T.pop(b, None); D["yok"].pop(b, None); Y.discard(b)
+        D["yenile"] = sorted(Y)
         y = set(yeni)
         if n and yeni:
             # güncel dosyada son günlerin başlıkları da kalır: sayfa birkaç saatlik eski kaydı gösterebilir
