@@ -5,12 +5,24 @@ on:
 permissions:
   contents: read
 jobs:
-  liste:
+  dene:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        depo: [google/gemma-4-12B-it-qat-q4_0-gguf, google/gemma-4-E4B-it-qat-q4_0-gguf, google/gemma-4-26B-A4B-it-qat-q4_0-gguf]
     steps:
-      - run: |
-          nproc; free -g; df -h .; lscpu | grep -i 'model name'
-          for q in gemma-4-12B-it-GGUF translategemma-12b gemma-4-E4B-it-GGUF gemma-4-26B-A4B-it-GGUF; do curl -s "https://huggingface.co/api/models?search=$q&sort=downloads&direction=-1&limit=6" | jq -r '.[]|"\(.id) \(.downloads) \(.tags|map(select(startswith("license")))|join(","))"'; done
-          for r in ggml-org/gemma-4-12B-it-GGUF bartowski/gemma-4-12B-it-GGUF unsloth/gemma-4-26B-A4B-it-GGUF ggml-org/gemma-4-E4B-it-GGUF; do echo "== $r"; curl -s "https://huggingface.co/api/models/$r/tree/main" | jq -r '.[]|"\(.path) \(.size/1e9)"' | grep -i gguf; done
-          curl -s https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | jq -r '.tag_name,(.assets[].name|select(test("ubuntu.*x64")))'
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}', DEPO: '${{ matrix.depo }}' }
+        run: |
+          gh release list -R ggml-org/llama.cpp -L 4; gh release view -R ggml-org/llama.cpp --json tagName,assets --jq '.tagName,.assets[].name' | grep -v -i 'win\|macos\|android' || true
+          T=$(gh release list -R ggml-org/llama.cpp -L 30 --json tagName --jq '.[].tagName' | grep -m1 '^b[0-9]') && echo "surum $T"
+          gh release download $T -R ggml-org/llama.cpp -p '*bin-ubuntu-x64.tar.gz' -O /tmp/l.tgz && sha256sum /tmp/l.tgz && mkdir /tmp/l && tar xzf /tmp/l.tgz -C /tmp/l
+          curl -s "https://huggingface.co/api/models/$DEPO/tree/main" | jq -r '.[]|"\(.path) \(.size) \(.lfs.oid)"'
+          curl -s "https://huggingface.co/api/models/$DEPO" | jq -r .sha
+          F=$(curl -s "https://huggingface.co/api/models/$DEPO/tree/main" | jq -r '[.[]|select(.path|test("gguf$"))|select(.path|test("mmproj|mtp")|not)][0].path')
+          time curl -sfL "https://huggingface.co/$DEPO/resolve/main/$F" -o /tmp/m.gguf; ls -l /tmp/m.gguf
+          S=$(find /tmp/l -name llama-server); "$S" -m /tmp/m.gguf -c 4096 -np 1 -t 4 --port 8080 --reasoning-budget 0 >/tmp/s.log 2>&1 &
+          for i in $(seq 90); do curl -sf 127.0.0.1:8080/health && break; sleep 2; done
+          python3 -u dene.py || tail -40 /tmp/s.log; free -g
