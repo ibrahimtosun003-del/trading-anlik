@@ -33,7 +33,7 @@ def ingilizce(b, pz="kripto"):
 
 # ---- çeviri doğru mu: sayılar, para birimi, yüzde, kod, yön
 CARP = {"k": 1e3, "thousand": 1e3, "bin": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "milyon": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "milyar": 1e9, "t": 1e12, "trillion": 1e12, "trilyon": 1e12}
-YAZI = re.compile(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|first|second|third|fourth|fifth|half|double[sd]?|triple[sd]?|twice|twin|single|hundred|thousand|million|billion|trillion|quarter|back-to-back|both|decade|century|jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*)\b", re.I)
+YAZI = re.compile(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|first|second|third|fourth|fifth|half|double[sd]?|triple[sd]?|quadruple[sd]?|twice|twin|single|hundred|thousand|million|billion|trillion|quarter|back-to-back|both|decade|century|jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*)\b", re.I)
 
 
 def sayilar(b, tr):
@@ -63,8 +63,8 @@ def hata(b, t):
     if re.search(r"[\u0400-\u04ff\u0600-\u06ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", t):
         return "yabancı harf"
     a, c = sayilar(b, 0), sayilar(t, 1)
-    for k, w in enumerate("bir iki üç dört beş altı yedi sekiz dokuz on".split(), 1):   # "3 hisse" yerine "üç hisse" de doğrudur
-        if a[float(k)] > c[float(k)] and re.search(r"\b" + w + r"\b", t, re.I):
+    for k, w in enumerate("bir|birinci|ilk iki|ikinci üç|üçüncü dört|dördüncü beş altı yedi sekiz dokuz on".split(), 1):   # "3 hisse" yerine "üç hisse" de doğrudur
+        if a[float(k)] > c[float(k)] and re.search(r"\b(" + w + r")\b", t, re.I):
             c[float(k)] = a[float(k)]
     if a - c:
         return "sayı eksik ya da farklı: " + ", ".join("%g" % x if isinstance(x, float) else x for x in (a - c))
@@ -168,6 +168,7 @@ def main():
     D = oku(yer / "durum.json", {})
     if D.get("surum") != SURUM:
         D = {"surum": SURUM, "yok": {}, "gor": D.get("gor", {}), "yenile": sorted(D.get("gor", {}))}
+    D["yok"] = {}   # çevrilemeyenler her başlangıçta (5-6 saatte bir) yeniden denenir
     # başlık -> çeviri; güncel ve geçmiş ayrı dosyada, sayfa geçmişi yalnızca gerekince indirir
     T = {**oku(yer / "ceviri-gecmis.json", {}).get("T", {}), **oku(yer / "ceviri.json", {}).get("T", {})}
     aksama, Y = 0, set(D.get("yenile", [])) & set(T)   # Y: önceki sürümün çevirileri
@@ -177,8 +178,7 @@ def main():
         yeni, eski = kaynaklar(depo)
         for b in yeni + eski:
             D["gor"][b] = int(bas)
-        sira = [b for b in yeni + eski if b not in T and b not in D["yok"]]
-        sira += [b for b in yeni + eski if b in Y and b not in D["yok"]]
+        sira = [b for L in (yeni, eski) for b in [x for x in L if x not in T] + [x for x in L if x in Y] if b not in D["yok"]]
         for b in sira:   # bir turda en çok bir dakika; sonra yeni haber var mı diye bakılır
             if time.time() - bas > ARALIK:
                 break
