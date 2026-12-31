@@ -1,5 +1,5 @@
 {
- "an": 1798700176,
+ "an": 1798703558,
  "bas": "2026-12-30",
  "bakiye": 300.0,
  "kurallar": [
@@ -16,11 +16,17 @@
    "tut": "Bitcoin'i tutmak",
    "hedef": [],
    "deger": 300.0,
-   "tut_deger": 300.0,
+   "tut_deger": 311.28,
    "poz": [],
    "islem": [],
-   "egri": [],
-   "son": null
+   "egri": [
+    [
+     "2026-12-30",
+     300.0,
+     311.28
+    ]
+   ],
+   "son": "2026-12-30"
   },
   {
    "ad": "Altın trendi",
