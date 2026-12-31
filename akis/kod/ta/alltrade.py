@@ -35,13 +35,13 @@ GECMIS = {"son": 291, "islem": 104, "kazanan": 46, "dusus": 27, "gun60": [-10, 0
 # ABD yok: Midas'ta emir başına 1,50 $ komisyon küçük kasada her kazancı siler. Geçmişi: arastirma/denetim/gunluk.py
 GUN_SAT = {"bist": (17, 30), "kripto": (23, 0)}   # İstanbul saati
 GUN_KALAN = 2 * SAAT
-# Günün adayı (kullanıcı istedi: her gün işlem açılsın): o gün işaret çıkmadıysa endeks şartı aranmadan en güçlü varlık. Saatler İstanbul, dakika olarak.
+# Günün adayı (kullanıcı istedi: her gün işlem açılsın): o piyasada o gün işaret çıkmadıysa endeks şartı aranmadan en güçlü varlık. Saatler İstanbul, dakika olarak.
 ADAY = (("bist", 705, 930), ("kripto", 1140, 1260))
 # Kullanıcı kabul etti (31.12.2026): BIST'te o gün %5 ve üstü yükselmiş hisse alınmaz; akşam yalnızca o gün artıda olan coin seçilir.
 # Kanıt: arastirma/izleme/bulgular.md
 YUKSELMIS = 0.05
-GECMIS_G = {"son": 143, "islem": 759, "kazanan": 40, "dusus": 80, "ort": -0.17, "masrafsiz": 537, "gun60": [-21, -8, 20], "gun60_art": 32, "deneme": 114,
-            "isaret": {"n": 460, "ort": -0.12}, "aday": {"n": 302, "ort": -0.23}}   # arastirma/seviye/sonuc.txt (grafikten TP/SL); alış sınırları aynı veride bulundu, iyimser
+GECMIS_G = {"son": 91, "islem": 1060, "kazanan": 40, "dusus": 85, "ort": -0.20, "masrafsiz": 612, "gun60": [-27, -14, 16], "gun60_art": 29, "deneme": 119,
+            "isaret": {"n": 460, "ort": -0.12}, "aday": {"n": 621, "ort": -0.25}, "pz": {"bist": 203, "kripto": 135}}   # arastirma/seviye/cift.py: iki piyasa kendi gününe bakar, tek kasa; alış sınırları aynı veride bulundu, iyimser
 
 
 def gunler(mumlar, pz):
@@ -280,13 +280,13 @@ def gun_sec(yeni, pz, G, simdi):
 
 
 def gun_aday(durum, G, simdi):
-    """Bugün hiç işlem yoksa sıradaki piyasanın en güçlüsü: önce yükselişte olanlar, yoksa hepsi. durum: {piyasa: [tara() durumu]}"""
+    """O piyasada bugün işlem yoksa en güçlüsü: önce yükselişte olanlar, yoksa hepsi. durum: {piyasa: [tara() durumu]}
+
+    Her piyasa yalnızca kendi gününe bakar (kullanıcı kriptoda da BIST'teki düzeni istedi, 31.12.2026)."""
     z = dt.datetime.fromtimestamp(simdi, p.TR)
     bugun = [x for x in G if dt.datetime.fromtimestamp(x["t"], p.TR).date() == z.date()]
-    if any(not x.get("iptal") for x in bugun):
-        return None
     for pz, bas, son in ADAY:
-        if not bas <= z.hour * 60 + z.minute <= son or not acik_mi(pz, simdi):
+        if not bas <= z.hour * 60 + z.minute <= son or not acik_mi(pz, simdi) or any(x["m"] == pz and not x.get("iptal") for x in bugun):
             continue
         a = [x for x in durum.get(pz, []) if simdi - x["t"] < 1.5 * SAAT and x["atr"] > 0.5 and gunici_uygun(pz, x["gi"], 1) and not any(y["s"] == x["s"] for y in bugun)]
         if a:
