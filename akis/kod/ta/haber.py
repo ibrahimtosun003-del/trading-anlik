@@ -3,6 +3,7 @@ import datetime as dt
 import email.utils
 import functools
 import json
+import os
 import re
 import unicodedata
 import urllib.parse
@@ -103,34 +104,82 @@ def sirket_kodlari(getir):
     return {v["ticker"]: v["cik_str"] for v in json.loads(getir(SEC_KOD, SEC_UA)).values()}
 
 
+ABD_YORUM = re.compile(r"(is|are) watching|year ahead|\b(stocks?|shares?)\b(?! (buyback|repurchase|split|sale|offering))|better buy|\bbuy or\b|price target|\bvs\b|^letter:|^opinion|^watch\b|\?|what it means|cramer|analysts?\b|"
+                       r"here[’']s (why|what|how)|^why |^how |best pick|billionaire|dividend stock|to watch|podcast|: live|review", re.I)
+# Adı günlük bir söz ya da başka bir şey de olan şirketler: başlıkta açıkça şirket geçmeli
+ABD_AD = {"SNAP": "Snap Inc|Snapchat|Snap[’']s", "TGT": "Target Corp|Target[’']s|Target (to|says|CEO|stores|names|plans|cuts|raises|reports)", "DOW": "Dow Inc|Dow Chemical", "V": "Visa Inc|Visa[’']s|Visa (to|says|CEO|and Mastercard)|Mastercard and Visa",
+          "FOXA": "Fox Corp|Fox News|Fox Sports", "GE": "GE Aerospace", "GOOGL": "Alphabet|Google", "META": "Meta|Facebook|Instagram|WhatsApp", "F": "Ford", "MS": "Morgan Stanley", "C": "Citi|Citigroup", "GS": "Goldman", "JPM": "JPMorgan|JP Morgan",
+          "XOM": "Exxon", "COP": "ConocoPhillips", "BA": "Boeing", "LLY": "Eli Lilly|Lilly", "AMD": "AMD|Advanced Micro Devices", "MU": "Micron", "UNH": "UnitedHealth", "CI": "Cigna", "AMZN": "Amazon", "KO": "Coca-Cola|Coke", "DIS": "Disney",
+          "MCD": "McDonald[’']s", "LOW": "Lowe[’']s", "BMY": "Bristol[- ]Myers", "T": "AT&T", "MMM": "3M", "O": "Realty Income", "LIN": "Linde", "EL": "Est[eé]e Lauder", "MO": "Altria", "SO": "Southern Co(mpany)?", "USB": "U\\.?S\\.? Bancorp",
+          "CCL": "Carnival Corp|Carnival Cruise", "BKNG": "Booking Holdings|Booking\\.com", "BLK": "BlackRock", "WBD": "Warner Bros", "CAT": "Caterpillar", "DE": "Deere", "TMUS": "T-Mobile", "NOW": "ServiceNow", "HOOD": "Robinhood", "MAR": "Marriott",
+          "IP": "International Paper", "PSA": "Public Storage", "SPG": "Simon Property", "SLB": "SLB|Schlumberger", "PM": "Philip Morris", "WELL": "Welltower", "IRM": "Iron Mountain", "APA": "APA Corp", "EQT": "EQT Corp", "LNG": "Cheniere", "COIN": "Coinbase"}
+EK = re.compile(r",? \b(Group|Companies|Company|Technologies|Technology|Corporation|Holdings|International|Entertainment|Interactive Software|Communications|Pharmaceuticals|Platforms|Scientific|Laboratories|Networks|Systems|Global|Wholesale|Petroleum|Automotive|Motor|Brands|Industries|Beverage|Markets|Financial Services|Financial|Properties|Realty Trust|Realty|Trust|Energy)$")
+
+
+def abd_adi(sem, ad):
+    """Başlıkta aranacak ad kalıbı. Kod tek başına yetmez (COP, NOW, LOW gibi kodlar başka anlama gelir)."""
+    if sem in ABD_AD:
+        return ABD_AD[sem]
+    kisa = EK.sub("", ad)
+    return re.escape(kisa if len(kisa) >= 5 and kisa not in ("Delta", "General", "United", "American", "Southern", "Applied", "Monster", "Target", "Realty") else ad)
+
+
+def abd_haber(veri, sem, ad):
+    """Büyük kaynakların şirkete ait haberleri: adı başlıkta geçen, fiyat yorumu ya da tavsiye olmayan."""
+    from . import kaynak
+    kalip, c = re.compile(r"(?<!\w)(%s)(?!\w)" % abd_adi(sem, ad)), []
+    for it in _xml(veri).iter("item"):
+        k = it.find("source")
+        yayinci = temiz(it.findtext("source")) or "bilinmiyor"
+        baslik = temiz(it.findtext("title")).removesuffix(" - " + yayinci)
+        link = link_temizle(it.findtext("link"))
+        try:
+            z = email.utils.parsedate_to_datetime(it.findtext("pubDate") or "").timestamp()
+        except (TypeError, ValueError):
+            continue
+        if link and kaynak.buyuk(yayinci, k.get("url") if k is not None else None) and kalip.search(baslik) and not ABD_YORUM.search(baslik):
+            c.append({"baslik": baslik, "yayinci": yayinci, "t": z, "link": link, "resmi": False, "tur": ""})
+    return c
+
+
 def topla(sembol, simdi, saat=24, getir=indir, piyasa="ABD", ad=None):
-    """(haberler, ulaşılamayan kaynaklar). Ulaşılamayan kaynak gizlenmez."""
+    """(haberler, ulaşılamayan kaynaklar). Ulaşılamayan kaynak gizlenmez.
+
+    Yalnızca büyük kaynaklar (config/kaynaklar.json) ve SEC bildirimleri. Aynı olayı birkaç kaynak yazdıysa ilk duyuran kalır."""
+    from . import gunhaber, haber_suzgec, kaynak
+    pz = {"ABD": "abd", "BIST": "bist"}.get(piyasa, "kripto")
+    kisa = sembol.removesuffix(".IS").removesuffix("-USD")
+    with open(os.path.join(os.path.dirname(kaynak.YOL), "adlar.json"), encoding="utf-8") as f:
+        A = json.load(f)[pz]
+    if pz == "kripto" and kisa not in A:   # Yahoo kodu sayı taşıyabilir: UNI7083
+        kisa = re.sub(r"\d+$", "", kisa)
+    ad = A.get(kisa) or ad or kisa
+    gun = dt.datetime.fromtimestamp(simdi, dt.timezone.utc).date()
     hepsi, sorun = [], []
     try:
-        hepsi += yahoo(getir(RSS % sembol))
-    except p.Hata as e:
-        sorun.append("Yahoo Finance: %s" % e)
-    if piyasa == "BIST":
-        kisa = sembol.removesuffix(".IS")
-        ara = "(%s%s) when:1d" % (kisa + " hisse", ' OR "%s"' % ad if ad else "")
-        try:
-            hepsi += google(getir(GOOGLE % urllib.parse.quote(ara)), kisa, ad)
-        except p.Hata as e:
-            sorun.append("Google Haberler: %s" % e)
-    try:
-        kod = sirket_kodlari(getir) if piyasa == "ABD" else {}
-        if piyasa != "ABD":
-            pass   # kriptoda ortak bildirim akışı yok; KAP'ın otomatik servisi sözleşme ister
-        elif sembol in kod:
-            hepsi += sec(getir(SEC % kod[sembol], SEC_UA))
+        if pz == "abd":
+            soz = " OR ".join('intitle:"%s"' % x for x in re.sub(r"\\|\([^)]*\)\??|\[[^]]*\]", "", abd_adi(kisa, ad)).split("|")[:3])
+            url = GOOGLE.replace("hl=tr&gl=TR&ceid=TR:tr", "hl=en-US&gl=US&ceid=US:en") % urllib.parse.quote("(%s) %s after:%s" % (soz, kaynak.site(pz), gun - dt.timedelta(1)))
+            hepsi += abd_haber(getir(url), kisa, ad)
         else:
-            sorun.append("SEC: %s için şirket kodu bulunamadı" % sembol)
-    except (p.Hata, ValueError, KeyError) as e:
-        sorun.append("SEC: %s" % e)
-    gorulen, c = set(), []
-    for h in sorted(hepsi, key=lambda h: (not h["resmi"], -h["t"])):
-        a = h["link"] or h["baslik"]
-        if simdi - saat * 3600 <= h["t"] <= simdi and a not in gorulen:
-            gorulen.add(a)
+            url = gunhaber.google_toplu([kisa], A, pz, True)
+            for h in gunhaber.google_oku(getir(url), kisa, ad, pz):
+                if kaynak.guvenilir(h) and not (pz == "bist" and haber_suzgec.baska_kurum(h["b"], kisa, ad)):
+                    hepsi.append({"baslik": h["b"], "yayinci": h["y"], "t": h["t"], "link": h["l"], "resmi": False, "tur": h["tur"]})
+    except p.Hata as e:
+        sorun.append("Google Haberler: %s" % e)
+    if pz == "abd":   # kriptoda ortak bildirim akışı yok; KAP'ın otomatik servisi sözleşme ister
+        try:
+            kod = sirket_kodlari(getir)
+            if sembol in kod:
+                hepsi += sec(getir(SEC % kod[sembol], SEC_UA))
+            else:
+                sorun.append("SEC: %s için şirket kodu bulunamadı" % sembol)
+        except (p.Hata, ValueError, KeyError) as e:
+            sorun.append("SEC: %s" % e)
+    c = []
+    for h in sorted((h for h in hepsi if simdi - saat * 3600 <= h["t"] <= simdi), key=lambda h: h["t"]):
+        k = lambda x: {"b": x["baslik"], "tur": x.get("tur", "")}
+        if h["resmi"] and not any(x["link"] == h["link"] for x in c) or not h["resmi"] and not any(haber_suzgec.ayni_olay(k(x), k(h), kisa, ad) for x in c if not x["resmi"]):
             c.append(h)
-    return c, sorun
+    return sorted(c, key=lambda h: (not h["resmi"], -h["t"])), sorun

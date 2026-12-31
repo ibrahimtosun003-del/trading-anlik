@@ -1,6 +1,6 @@
 {
  "arastirma": "2026-12-31",
- "an": 1798722562,
+ "an": 1798728773,
  "ozet": {
   "abd": "Fed tutanakları dün artışın süreceğini gösterdi, S&P 500 %0,8 düştü. Bugün yalnızca 16:30'da işsizlik başvuruları var. Yarın borsa kapalı.",
   "bist": "Bugün büyük bir veri yok, borsa tam gün açık. Yarın kapalı. Pazartesi 10:00'da Türkiye enflasyonu açıklanacak.",
@@ -36,8 +36,8 @@
    ],
    "kaynak": [
     {
-     "ad": "Endeks24",
-     "link": "https://www.endeks24.com/veri-gunu/2027-01-04-tufe"
+     "ad": "Anadolu Ajansı",
+     "link": "https://www.aa.com.tr/tr/ekonomi/aa-finansin-aralik-ayi-enflasyon-beklenti-anketi-sonuclandi/4174649"
     },
     {
      "ad": "Dünya",
@@ -102,7 +102,7 @@
     "abd",
     "kripto"
    ],
-   "beklenti": "Kasımda 6 bin kişi işini kaybetmişti. Erken tahminler 25 bin ile 125 bin yeni iş arasında; ortak tahmin henüz yok.",
+   "beklenti": "Kasımda 6 bin kişi işini kaybetmişti. Büyük kaynaklarda ortak tahmin henüz yok.",
    "kosul": [
     {
      "yon": "asagi",
@@ -122,23 +122,15 @@
    ],
    "kaynak": [
     {
-     "ad": "Admiral Markets",
-     "link": "https://admiralmarkets.com/analytics/traders-blog/nonfarm-payrolls-preview-8-january-2027"
-    },
-    {
      "ad": "BLS takvimi",
      "link": "https://www.bls.gov/schedule/2027/home.htm"
     },
     {
-     "ad": "Admiral Markets haftalık",
-     "link": "https://admiralmarkets.com/analytics/traders-blog/week-ahead-4-january-2027"
-    },
-    {
-     "ad": "Trading Economics",
-     "link": "https://tradingeconomics.com/united-states/non-farm-payrolls"
+     "ad": "CNBC-e, Fed tutanakları",
+     "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPYjdYZWF4Rm85QThtN0NfQm5Ec21ERFlhWUh2d2ZzZWU4S1NrekQwYkRqUEVjUnI5VUEwc0otblhnYjBsajBWb1VQNGpPNm55MmF5bS1BOVZBX1ZXeXhpdDIwMjNfbXhPY09pSGotQVFwaTUzNEY1RlZBR3ZXNi1GWUFSN1J3dmo3UHB3Z1gzdGI3Qk1IUFJUenNIekVGUU1aY1Q4cTBDX0hwdmtjaC1XcUhhaXp0Zw"
     }
    ],
-   "dayanak": "Erken tahminler birbirinden çok uzak (25 bin, 70 bin, 125 bin). Ortak tahmin oluşmadığı için ihtimal vermiyoruz.",
+   "dayanak": "Ortak tahmin oluşmadığı için ihtimal vermiyoruz.",
    "nedenler": [
     "Kasımda beklenen 90 bin artış yerine 6 bin iş kaybı geldi, bu yüzden belirsizlik yüksek.",
     "Dünkü Fed tutanakları artışın süreceğini gösterdi. Güçlü veri ocak artışını destekler, zayıf veri marta kaydırabilir.",
@@ -230,30 +222,30 @@
       "taban": 49,
       "yukari": [
        [
-        51865.97,
+        51524.16,
         1.98,
         23
        ],
        [
-        52969.21,
+        52620.13,
         4.15,
         9
        ]
       ],
       "asagi": [
        [
-        50229.37,
+        49898.35,
         -1.24,
         28
        ],
        [
-        47976.0,
+        47659.83,
         -5.67,
         9
        ]
       ],
       "kat": 1.31,
-      "son": 50858.87,
+      "son": 50523.7,
       "tarih": "2026-12-30",
       "ad": "Bitcoin",
       "egilim": [
@@ -267,30 +259,30 @@
       "taban": 50,
       "yukari": [
        [
-        1658.98,
+        1651.99,
         1.48,
         23
        ],
        [
-        1701.15,
+        1693.98,
         4.06,
         9
        ]
       ],
       "asagi": [
        [
-        1610.95,
+        1604.16,
         -1.46,
         28
        ],
        [
-        1537.09,
+        1530.61,
         -5.98,
         9
        ]
       ],
       "kat": 0.98,
-      "son": 1634.77,
+      "son": 1627.88,
       "tarih": "2026-12-30",
       "ad": "Ethereum",
       "egilim": [
@@ -328,23 +320,19 @@
    ],
    "kaynak": [
     {
-     "ad": "Eurasia Business News",
-     "link": "https://eurasiabusinessnews.com/2026/12/31/stock-market-today-december-30-2026-wall-street-falls-for-a-third-day-after-hawkish-fed-minutes"
-    },
-    {
      "ad": "BLS takvimi",
      "link": "https://www.bls.gov/schedule/2027/home.htm"
     },
     {
-     "ad": "Admiral Markets",
-     "link": "https://admiralmarkets.com/analytics/traders-blog/fomc-minutes-30-december-2026-january-hike"
+     "ad": "CNBC-e, Fed tutanakları",
+     "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPYjdYZWF4Rm85QThtN0NfQm5Ec21ERFlhWUh2d2ZzZWU4S1NrekQwYkRqUEVjUnI5VUEwc0otblhnYjBsajBWb1VQNGpPNm55MmF5bS1BOVZBX1ZXeXhpdDIwMjNfbXhPY09pSGotQVFwaTUzNEY1RlZBR3ZXNi1GWUFSN1J3dmo3UHB3Z1gzdGI3Qk1IUFJUenNIekVGUU1aY1Q4cTBDX0hwdmtjaC1XcUhhaXp0Zw"
     }
    ],
    "dayanak": "Ortak tahmin henüz olmadığı için ihtimal vermiyoruz.",
    "nedenler": [
     "Kasımda çekirdek PCE enflasyonu yıllık %3,4 oldu; Fed'in yıl sonu tahmini %3,3 idi.",
     "Fed tutanaklarında üyelerin çoğu enflasyondaki düşüşün durduğunu söyledi.",
-    "27 Ocak Fed kararından önceki son büyük enflasyon verisi. Piyasa ocak artışına %85 ihtimal veriyor.",
+    "27 Ocak Fed kararından önceki son büyük enflasyon verisi.",
     "Karşı görüş: Artış büyük ölçüde beklendiği için yüksek bir rakamın etkisi küçük kalabilir."
    ],
    "nedir": "ABD'de fiyatların ne kadar arttığını gösterir.",
@@ -433,30 +421,30 @@
       "taban": 49,
       "yukari": [
        [
-        51960.65,
+        51618.21,
         2.17,
         26
        ],
        [
-        54115.55,
+        53758.92,
         6.4,
         9
        ]
       ],
       "asagi": [
        [
-        50374.31,
+        50042.34,
         -0.95,
         26
        ],
        [
-        49156.39,
+        48832.43,
         -3.35,
         9
        ]
       ],
       "kat": 1.45,
-      "son": 50858.87,
+      "son": 50523.7,
       "tarih": "2026-12-30",
       "ad": "Bitcoin",
       "egilim": [
@@ -470,30 +458,30 @@
       "taban": 50,
       "yukari": [
        [
-        1687.66,
+        1680.54,
         3.24,
         26
        ],
        [
-        1744.61,
+        1737.25,
         6.72,
         9
        ]
       ],
       "asagi": [
        [
-        1616.6,
+        1609.79,
         -1.11,
         26
        ],
        [
-        1572.08,
+        1565.46,
         -3.83,
         9
        ]
       ],
       "kat": 1.37,
-      "son": 1634.77,
+      "son": 1627.88,
       "tarih": "2026-12-30",
       "ad": "Ethereum",
       "egilim": [
@@ -530,8 +518,8 @@
    ],
    "kaynak": [
     {
-     "ad": "Matriks",
-     "link": "https://www.matriksdata.com/website/matriks-haberler/tahvil-bono/6436147-tcmb-para-politikasi-kurulu-toplantilari-ve-raporlar-takvimi-2026-2027"
+     "ad": "Cumhuriyet",
+     "link": "https://www.cumhuriyet.com.tr/ekonomi/merkez-bankasi-2027-faiz-takvimi-belli-oldu-iste-toplanti-tarihleri-2563787"
     }
    ],
    "dayanak": "Ocak toplantısı için anket henüz yok, ihtimal vermiyoruz.",
@@ -588,29 +576,17 @@
    "piyasa": "bist",
    "s": "EUPWR",
    "yon": "yukari",
-   "metin": "Ortak şirketi 1,7 milyar TL taban bedelli ihalede birinci oldu; ayrıca 2,2 milyon euroluk sipariş aldı.",
-   "link": "https://www.borsavegundem.com/haber/gunun-onemli-sirket-haberleri-31122026-1919516"
-  },
-  {
-   "piyasa": "bist",
-   "s": "ISCTR",
-   "yon": "yukari",
-   "metin": "Şirket kendi hissesinden 107,8 milyon adet geri aldı.",
-   "link": "https://www.borsavegundem.com/haber/gunun-onemli-sirket-haberleri-31122026-1919516"
-  },
-  {
-   "piyasa": "bist",
-   "s": "ENERY",
-   "yon": "yukari",
-   "metin": "Doğal gaz dağıtım bölgesinin genişlemesi onaylandı.",
-   "link": "https://www.borsavegundem.com/haber/gunun-onemli-sirket-haberleri-31122026-1919516"
+   "metin": "İştiraki 1,66 milyar TL'lik TEİAŞ ihalesinde ilk sırada yer aldı.",
+   "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQWjZ2a1NqbkNxcEh0QmNMRFA1eHllWDNxY1E1dGxkRVFLM1oxcXQzUkdyYnN4UU12Q3MxczB6UUhVOVlPeWp6LW85U0k1ZE8zOWdTS19KMW04am1hV3BGOFlXZnlpck43aHE5anNxQWZRUlMwbmFZQlo1VzlxbEc3WUJSWDh0MWRrTUhNSVZuX01RZ3BjOHhyM3o3cmg5WEl1LWVFV2ZuTDhvNDlaQllKMEJBTldhUFlFMWprUm1ieG9IMXBsYS1PZE1nVWhUQTdKa2ZNNzV0bFA0alFXQ1hCWEp3YW9fY0NFUWNxeDVQSQ",
+   "ad": "Foreks.com"
   },
   {
    "piyasa": "bist",
    "s": "KONTR",
    "yon": "asagi",
-   "metin": "Daha önce duyurduğu dört sözleşme iptal edildi.",
-   "link": "https://www.borsavegundem.com/haber/gunun-onemli-sirket-haberleri-31122026-1919516"
+   "metin": "Beş sözleşmesi feshedildi; 8,3 milyar TL'lik finansal fark için suistimal incelemesi başladı.",
+   "link": "https://news.google.com/rss/articles/CBMipAJBVV95cUxQZVQ4c1JPaGo4dXBnNEwwTDdabHVHSTR4VlJMSXBObWU4aUIzdEk3dU51b1U5bzB4N2xYMm9MeC1zZkRoRlVnblZDTUZ1R0o0aFNhbENMOTRTZ0FXRXVVQ2c5R1RvU0lnWHhIbk41Wk5rRmdZRmRqTlNDbk5tLVpTbEdBajFaYWFpbnE4NmdZYzkzUDZZbko1S19mLTNKQ2dMaWM2MkVNMDR0QUxubWpCNWN3WHJDQ01STHpCSElrMEpzWEhVX0ZGbHpBLU10c2swWmdTWm1VQUdvLWxMc1loME1kLTA5MGNLZmJnR0hfOUNRdDFzSnY1TmVOaGxlOUNOSjQ0X241Y2VvSnliYW9GeGoxeGotb2dTRFlYZlFlSkNxV0Iz",
+   "ad": "Foreks.com"
   },
   {
    "piyasa": "kripto",

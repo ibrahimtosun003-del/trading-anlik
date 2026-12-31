@@ -13,7 +13,7 @@ import statistics
 import time
 import urllib.parse
 
-from . import haber
+from . import haber, kaynak
 from . import piyasa as p
 from .veri import ayristir, indir
 
@@ -27,7 +27,7 @@ TUR = {
     "yonetim": ("Yönetim değişikliği", r"atandı|atama|genel müdür|istifa|yönetim kurulu"),
     "yatirim": ("Yatırım ve satın alma", r"yatırım|fabrika|tesis|teşvik|satın al|devral|birleş|kapasite|rezerv"),
 }
-FIYAT = r"hedef fiyat|teknik analiz|yorum|tavan|taban ol|kaç tl|ne kadar|ne zaman|nedir|nasıl|indirim|kampanya|en çok (kazan|düş|yüksel)|hisse(leri|si)? (düş|yüksel|çakıl|uç|rekor|ral)|\bvadeli|kredi faiz|maç|alım satım|yüklü al[ıi]m|bofa|aracı kurum|stad|fenerbahçe|galatasaray|beşiktaş|trabzonspor|beklentiyi|bu hafta|yarı final|sponsor"
+FIYAT = r"hedef fiyat|teknik analiz|yorum|tavan|taban ol|kaç tl|ne kadar|ne zaman|nedir|nasıl|indirim|kampanya|en çok (kazan|düş|yüksel)|hisse(leri|si)? (düş|yüksel|çakıl|uç|rekor|ral)|\bvadeli|kredi faiz|maç|alım satım|yüklü al[ıi]m|bofa|aracı kurum|stad|fenerbahçe|galatasaray|beşiktaş|trabzonspor|beklentiyi|bu hafta|yarı final|sponsor|son durum|kritik seviye|hisse analiz|KAP Haberleri|hisseleri[^|]*yüksel|askerlik"
 TUR_K = {
     "guvenlik": ("Güvenlik ve arıza", r"\bhack|exploit|breach|outage|vulnerab|stolen|\bhalts?\b"),
     "duzenleme": ("Dava ve düzenleme", r"(?-i:\bSEC\b)|lawsuit|court|regulat|settle|\bban(s|ned)?\b|commodity|indict|\bfined?\b"),
@@ -38,7 +38,7 @@ TUR_K = {
     "yonetim": ("Vakıf ve yönetim", r"foundation|layoff|\bCEO\b|steps down|appoint"),
 }
 FIYAT_K = (r"\bprices?\b|predict|surg|soar|\brall(y|ies)|jump|plung|\bdrop|\bfall|\bfell\b|crash|slump|\bgain|\brise|\brose\b|climb|tumbl|\bslid|\bdip|"
-           r"bullish|bearish|\bbulls?\b|\bbears?\b|breakout|support at|resistance|\btarget|\$\d|\d%|analy|forecast|\bcould\b|\bshould\b|\bbest\b|how to|"
+           r"bullish|bearish|\bbulls?\b|\bbears?\b|breakout|support at|resistance|\btarget|\$\d[\d.,]*(?![\d.,]*\s?(?:million|billion|trillion|[mb]n?\b))|\d%|analy|forecast|\bcould\b|\bshould\b|\bbest\b|how to|"
            r"what is|\bwhy\b|\bvs\b|next big|to buy|outlook|whale|liquidat|presale|100x|casino|bet(ting)?\b|"
            r"\?$|good invest|\bforget\b|\bthings\b|guide|pros and cons|live market|street|council|explained|insights|risk/reward|\bworth\b")
 SEC_TUR = [("2.02", "bilanco", "Bilanço"), ("2.01", "satinalma", "Satın alma tamamlandı"), ("1.01", "anlasma", "Önemli sözleşme"), ("5.02", "yonetim", "Yönetim değişikliği"),
@@ -50,6 +50,7 @@ BELIRSIZ = {"SUI", "GALA", "COMP", "PEPE", "ATOM", "XLM", "IMX", "SAND", "APT", 
 KRIPTO_SOZ = r"crypto|token|blockchain|network|protocol|\bLabs\b|foundation|\bDAO\b|DeFi|meme ?coin|\bcoin\b|web3|stablecoin|staking|\bETF"
 
 
+BASKA_VARLIK = {"ETH": r"Ethereum Classic", "BTC": r"Bitcoin Cash|Bitcoin SV|Bitcoin\.Tax|Brasil Bitcoin|Bitcoin Magazine"}   # adı içeren ama başka bir varlığı ya da kurumu anlatan sözler
 KOD_KELIME = {"KONYA", "AFYON", "LINK", "LOGO", "FORTE", "ARENA", "MAVI", "DESA", "MARTI", "AKSA", "BERA", "DEVA", "GOODY", "TRENJ"}   # kodu günlük bir kelime olanlar
 
 
@@ -69,6 +70,8 @@ def ad_kalibi(sem, ad, pz):
 
 def sinifla(baslik, sem, ad, pz):
     """Olay türü ya da None. Yalnızca başlığa bakar; o günkü fiyat hiç kullanılmaz."""
+    if sem in BASKA_VARLIK:
+        baslik = re.sub(BASKA_VARLIK[sem], " ", baslik, flags=re.I)
     if not re.search(r"(?<!\w)(%s)(?!\w)" % ad_kalibi(sem, ad, pz), baslik) or haber.SPOR.search(baslik):
         return None
     if pz == "kripto":
@@ -91,11 +94,18 @@ def google_url(sem, ad, pz, a, b):
     return "https://news.google.com/rss/search?" + urllib.parse.urlencode(dict(q=q, **dil))
 
 
-def google_toplu(L, adlar, pz):
-    """Birkaç varlığın son bir günü tek sorguda. Sorgu yalnızca ilk adı kullanır, başlık yine sinifla() ile elenir."""
+def google_toplu(L, adlar, pz, site=False):
+    """`site`: yalnızca listedeki büyük kaynaklar sorulur (Google bu sorguda "when:1d" sözünü dinlemez, süreyi çağıran eler).
+
+    Birkaç varlığın son bir günü tek sorguda. Sorgu yalnızca ilk adı kullanır, başlık yine sinifla() ile elenir."""
     ad = [ad_kalibi(s, adlar.get(s, s), pz).replace("\\", "").replace("(?i:", "").replace(")", "").split("|")[0] for s in L]
     dil = dict(hl="tr", gl="TR", ceid="TR:tr") if pz == "bist" else dict(hl="en-US", gl="US", ceid="US:en")
-    return "https://news.google.com/rss/search?" + urllib.parse.urlencode(dict(q="(%s) when:1d" % " OR ".join('intitle:"%s"' % x for x in ad), **dil))
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode(dict(q="(%s) %s" % (" OR ".join('intitle:"%s"' % x for x in ad), "%s after:%s" % (kaynak.site(pz), dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(1)) if site else "when:1d"), **dil))
+
+
+def _adres(it):
+    k = it.find("source")
+    return k.get("url") if k is not None else None
 
 
 def google_oku(veri, sem, ad, pz):
@@ -110,7 +120,7 @@ def google_oku(veri, sem, ad, pz):
             continue
         if tur and link:
             # Eski sonuçlarda saat hep 07:00/08:00 GMT gelir: yalnızca gün bilinir.
-            c.append({"t": int(z.timestamp()), "saat": not (z.minute == z.second == 0 and z.hour in (7, 8)), "tur": tur, "b": baslik[:140], "y": yay[:40], "l": link.replace("?oc=5", "")})
+            c.append({"t": int(z.timestamp()), "saat": not (z.minute == z.second == 0 and z.hour in (7, 8)), "tur": tur, "b": baslik[:140], "y": yay[:40], "k": int(kaynak.buyuk(yay, _adres(it))), "l": link.replace("?oc=5", "")})
     return c
 
 
@@ -241,7 +251,7 @@ def olc(haberler, mumlar, cfg, ortak):
     gunler = sorted({p.gun_of(m["t"], cfg).isoformat() for m in mumlar})
     if not tam:
         return None
-    g, esik = gunle(haberler, gunler, cfg)
+    g, esik = gunle([h for h in haberler if kaynak.guvenilir(h)], gunler, cfg)   # küçük kaynakların haberi haber günü yapmaz
     g = {d: v for d, v in sorted(g.items()) if d in tam}
     ek = [d for d in sorted(ortak) if d in tam and d not in g]
     diger = [_yuzde(v) for d, v in tam.items() if d not in g]
@@ -290,7 +300,7 @@ def kullan(k, simdi, az=20):
     o = k and k.get("olcum")
     if not o:
         return None
-    son = next((h for h in reversed(k["h"]) if h["t"] > simdi - 3 * 86400 and h["t"] <= simdi), None)
+    son = next((h for h in reversed(k["h"]) if h["t"] > simdi - 3 * 86400 and h["t"] <= simdi and kaynak.guvenilir(h)), None)
     kendi, ayni = o["gun"], []
     if son:
         ayni = [g for g in kendi if g[2] == son["tur"]]

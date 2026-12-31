@@ -17,7 +17,7 @@ import json
 import os
 import statistics as st
 
-from . import gunhaber, haber, haber_suzgec, piyasa as p, seviye
+from . import gunhaber, haber, haber_suzgec, kaynak, piyasa as p, seviye
 from .veri import ayristir, indir
 
 SAAT, ATR_KAT, GUN, ILK, SAKLA = 3600, 2.5, 20, 3, 100
@@ -121,7 +121,7 @@ def haber_bul(pz, sem, ad, bas, simdi, getir, esik=1, kod=None, akis=()):
         L = gunhaber.google_oku(getir(gunhaber.google_url(sem, ad, pz, g - dt.timedelta(5), g + dt.timedelta(1))), sem, ad, pz)
     var = {h["b"].lower() for h in L}
     L += [h for h in akis if h["m"] == pz and h["s"] == sem and (pz == "abd" or h["b"].lower() not in var)]
-    if len({h["y"] for h in L if bas <= h["t"] <= simdi}) < esik:
+    if len({h["y"] for h in L if bas <= h["t"] <= simdi and kaynak.guvenilir(h)}) < esik:
         return None, "", None
     return haber_suzgec.sec(L, sem, ad, pz, bas, simdi)
 
@@ -129,14 +129,17 @@ def haber_bul(pz, sem, ad, bas, simdi, getir, esik=1, kod=None, akis=()):
 def haber_akisi(listeler, adlar, yol, simdi, getir, bellek):
     """Son 24 saatin haberleri, bütün varlıklar için. Her turda sıradaki birkaç grup sorulur; hepsi yaklaşık 10-20 dakikada bir döner.
 
-    BIST ve kripto: Google Haberler, 8 adlık toplu sorgu. ABD: SEC 8-K, şirket şirket."""
+    Yalnızca büyük kaynaklar (config/kaynaklar.json) ve resmî bildirimler kalır; aynı olayı ilk duyuran bir kez yazılır.
+    BIST ve kripto: Google Haberler, 8 adlık toplu sorgu; bir tur genel, bir tur yalnızca büyük kaynaklar içinde. ABD: SEC 8-K, şirket şirket."""
     if "haber" not in bellek:
         try:
             with open(yol, encoding="utf-8") as f:
                 bellek["haber"] = json.load(f)["L"]
         except (OSError, ValueError, KeyError):
             bellek["haber"] = []
+        bellek["haber"] = [h for h in bellek["haber"] if kaynak.guvenilir(h)]
     sira, isler, sorun = bellek.setdefault("sira", {}), [], []
+    bicim = {pz: sira.get(pz + "_site", False) for pz in ("bist", "kripto")}
     for pz, boy, adet in (("bist", 8, 7), ("kripto", 8, 3), ("abd", 1, 30)):
         L = [s for s, _ in listeler[pz]]
         ny = dt.datetime.fromtimestamp(simdi, p.NY)
@@ -146,6 +149,8 @@ def haber_akisi(listeler, adlar, yol, simdi, getir, bellek):
         b = sira.get(pz, 0)
         isler += [(pz, g[(b + i) % len(g)]) for i in range(min(adet, len(g)))]
         sira[pz] = (b + adet) % len(g)
+        if b + adet >= len(g):   # liste bir kez döndü: sonraki turda sorgunun öteki biçimi
+            sira[pz + "_site"] = not sira.get(pz + "_site", False)
 
     def bir(a):
         pz, L = a
@@ -154,7 +159,7 @@ def haber_akisi(listeler, adlar, yol, simdi, getir, bellek):
                 kod = bellek.get("kod") or haber.sirket_kodlari(getir)
                 bellek["kod"] = kod
                 return [dict(h, m=pz, s=L[0]) for h in gunhaber.sec_oku(getir(haber.SEC % kod[L[0]], haber.SEC_UA), simdi - 86400)] if L[0] in kod else []
-            v = getir(gunhaber.google_toplu(L, adlar[pz], pz))
+            v = getir(gunhaber.google_toplu(L, adlar[pz], pz, bicim[pz]))
             return [dict(h, m=pz, s=s) for s in L for h in gunhaber.google_oku(v, s, adlar[pz].get(s, s), pz)]
         except p.Hata as x:
             sorun.append("haber akışı %s: %s" % (pz, x))
@@ -167,10 +172,11 @@ def haber_akisi(listeler, adlar, yol, simdi, getir, bellek):
     var = {(h["m"], h["s"], h["b"].lower()) for h in bellek["haber"]}
     for h in yeni:
         k = (h["m"], h["s"], h["b"].lower())
-        if k not in var and simdi - 86400 < h["t"] <= simdi:
+        if k not in var and simdi - 86400 < h["t"] <= simdi and kaynak.guvenilir(h) and (h["m"] != "bist" or not haber_suzgec.baska_kurum(h["b"], h["s"], adlar["bist"].get(h["s"], h["s"]))):
             var.add(k)
-            bellek["haber"].append({**{a: h[a] for a in ("m", "s", "t", "tur", "b", "y", "l")}, "g": int(simdi)})
+            bellek["haber"].append({**{a: h[a] for a in ("m", "s", "t", "tur", "b", "y", "l", "k") if a in h}, "g": int(simdi)})
     bellek["haber"] = sorted((h for h in bellek["haber"] if h["t"] > simdi - 86400), key=lambda h: -h["t"])[:300]
+    bellek["haber"] = haber_suzgec.tekille(bellek["haber"], adlar)
     yaz_kayit(yol, {"an": int(simdi), "L": bellek["haber"]})
     return sorun
 
@@ -492,10 +498,10 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
                 an = simdi - (900 if pz == "bist" else 0)   # fiyatın ait olduğu an; o andan sonraki haber sayılmaz
                 h, sebep, el = haber_bul(pz, s, adlar[pz].get(s, s), bas, an, getir, (esikler or {}).get(pz, {}).get(s, 1), kod, bellek.get("haber", []))
                 if el and not any(x["s"] == s and x["m"] == pz and x["b"] == el["b"] for x in d.get("elenen", [])):
-                    d.setdefault("elenen", []).append({"m": pz, "s": s, "t": int(an), "b": el["b"], "y": el["y"], "l": el["l"], "neden": sebep})
+                    d.setdefault("elenen", []).append({"m": pz, "s": s, "t": int(an), "b": el["b"], "y": el["y"], "l": el["l"], "neden": sebep, **({} if kaynak.guvenilir(el) else {"kk": 1})})
                 if h:
                     d["L"].append({"m": pz, "s": s, "t": int(an), "atr": round(atr, 5), "guc": round(r, 3), "gun": HABER_GUN, "ne": dict(ne, e=round((u[-1][2] / u[-1][3] - 1) * 100, 1)),
-                                   "n": {k: h[k] for k in ("t", "tur", "b", "y", "l")}, "id": "%s-%s-%d-h" % (pz, s, simdi)})
+                                   "n": {k: h[k] for k in ("t", "tur", "b", "y", "l", "k") if k in h}, "id": "%s-%s-%d-h" % (pz, s, simdi)})
         except p.Hata as x:
             sorun.append("haber %s: %s" % (pz, x))
     kur = lambda pz: (lambda t: kur_at(t) if pz == "bist" else 1)
@@ -534,6 +540,9 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
         if "ne" not in x and x["m"] in UY:
             x["ne"] = neden(x, m, UY[x["m"]])
     d["G"] = [x for x in d["G"] if x["t"] > simdi - 400 * 86400]
+    for x in d["L"]:   # küçük kaynağın haberiyle verilmiş eski sinyaller silinmez, sayfa onları listelemez
+        if "n" in x and not kaynak.guvenilir(x["n"]):
+            x["kk"] = 1
     d["elenen"] = [x for x in d.get("elenen", []) if x["t"] > simdi - 3 * 86400][-40:]
     d["L"] = sorted((x for x in d["L"] if x["t"] > simdi - 400 * 86400), key=lambda x: (x["t"], -x["guc"]))
     os.makedirs(klasor, exist_ok=True)

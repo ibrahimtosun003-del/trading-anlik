@@ -1,0 +1,24 @@
+{
+ "aciklama": "Ciddiye alınan haber kaynakları. Yalnızca kendi haber merkezi olan ulusal/uluslararası ajans, TV, gazete ve ekonomi yayınları. Adres (alan) esastır; adı benzeyen ama adresi listede olmayan yayın sayılmaz. Toplayıcılar (Yahoo Finance, TradingView, CoinMarketCap, Haberler.com), borsa/aracı kurum blogları, yatırım tavsiyesi siteleri ve yerel siteler bilerek yok.",
+ "resmi": {
+  "SEC": ["sec.gov"], "KAP": ["kap.org.tr"], "TCMB": ["tcmb.gov.tr"], "TÜİK": ["tuik.gov.tr"], "Borsa İstanbul": ["borsaistanbul.com"], "SPK": ["spk.gov.tr"],
+  "Fed": ["federalreserve.gov"], "BLS": ["bls.gov"], "BEA": ["bea.gov"], "ABD Hazinesi": ["treasury.gov"], "ABD Çalışma Bakanlığı": ["dol.gov"], "ECB": ["ecb.europa.eu"]
+ },
+ "tr": {
+  "Anadolu Ajansı": ["aa.com.tr"], "DHA | Demirören Haber Ajansı": ["dha.com.tr"], "İhlas Haber Ajansı": ["iha.com.tr"], "Foreks.com": ["foreks.com"],
+  "Bloomberght": ["bloomberght.com"], "CNBC-e": ["cnbce.com"], "EKOTÜRK": ["ekoturk.com"], "A Para": ["apara.com.tr"],
+  "Dünya Gazetesi": ["dunya.com"], "Ekonomim": ["ekonomim.com"], "Ekonomist": ["ekonomist.com.tr"], "Forbes Türkiye": ["forbes.com.tr"],
+  "NTV Haber": ["ntv.com.tr"], "TRT Haber": ["trthaber.com"], "CNN Türk": ["cnnturk.com"], "Habertürk": ["haberturk.com"],
+  "Hürriyet": ["hurriyet.com.tr"], "Milliyet": ["milliyet.com.tr"], "Sabah": ["sabah.com.tr"], "Sözcü Gazetesi": ["sozcu.com.tr"], "Cumhuriyet": ["cumhuriyet.com.tr"], "Türkiye Gazetesi": ["turkiyegazetesi.com.tr"], "Yeni Şafak": ["yenisafak.com"],
+  "DW.com": ["dw.com"], "Euronews.com": ["euronews.com"]
+ },
+ "dunya": {
+  "Reuters": ["reuters.com"], "Bloomberg": ["bloomberg.com"], "Bloomberg.com": ["bloomberg.com"], "WSJ": ["wsj.com"], "Financial Times": ["ft.com"], "CNBC": ["cnbc.com"],
+  "AP News": ["apnews.com"], "AFP.com": ["afp.com"], "Barron's": ["barrons.com"], "MarketWatch": ["marketwatch.com"], "The New York Times": ["nytimes.com"], "The Washington Post": ["washingtonpost.com"],
+  "BBC": ["bbc.com", "bbc.co.uk"], "CNN": ["cnn.com"], "The Economist": ["economist.com"], "The Guardian": ["theguardian.com"], "Fortune": ["fortune.com"], "Nikkei Asia": ["asia.nikkei.com"]
+ },
+ "kripto": {
+  "CoinDesk": ["coindesk.com"], "The Block": ["theblock.co"], "Decrypt": ["decrypt.co"], "Cointelegraph": ["cointelegraph.com"], "cointelegraph.com": ["cointelegraph.com"], "Blockworks": ["blockworks.co"]
+ },
+ "adlar": {"Bigpara": "hurriyet.com.tr", "Uzmanpara": "milliyet.com.tr", "SEC EDGAR": "sec.gov", "Bloomberg HT": "bloomberght.com"}
+}

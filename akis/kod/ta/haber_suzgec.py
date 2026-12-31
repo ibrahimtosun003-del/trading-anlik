@@ -5,7 +5,7 @@ Beş soru: haber bu şirket hakkında mı, somut bir olay mı, olumlu mu, yeni m
 """
 import re
 
-from . import gunhaber
+from . import gunhaber, kaynak
 
 BITISIK = r"[’'\w]*"
 # Şirket adından sonra gelince haberi başka bir kuruma ait yapan sözler
@@ -39,6 +39,7 @@ IYI_K = {
     "duzenleme": r"approv|selects|partner|dismiss|drops? (case|lawsuit)|wins?\b|clear(s|ed)",
     "yonetim": r"\bMOU\b|partner",
 }
+KUCUK = "büyük bir haber kaynağında çıkmadı"
 SEC_IYI = {"bilanco", "anlasma", "satinalma"}
 BOS = set("ile ve için dan den tan ten nin nın nun nün in ın un ün da de ta te bir yeni son dakika arasında bin tl lira liralık dolar dolarlık milyon milyar euro the of for to on and with its a an by as at from is are".split())
 
@@ -81,6 +82,22 @@ def degerlendir(h, sem, ad, pz):
     return (True, "") if re.search(IYI.get(tur, r"(?!)"), k) else (False, "olumlu bir olay seçilemedi")
 
 
+def baska_kurum(b, sem, ad):
+    """Başlık şirketin kendisini değil, adını taşıyan başka bir kurumu mu anlatıyor? (Garanti BBVA Emeklilik, Yapı Kredi Yatırım)"""
+    ad_k = kucuk(ad)
+    return bool(not re.search(BAGLI, ad_k) and re.search(r"(?:%s|\b%s\b)[’'a-zçğıöşü]*\s*(?:\([a-z]+\)\s*)?(%s)" % (re.escape(ad_k), kucuk(sem), BAGLI), kucuk(b)))
+
+
+def tekille(L, adlar):
+    """Aynı olayı yazan kaynaklardan ilk duyuran kalır. L: [{m, s, t, tur, b, ...}]; sırası korunur."""
+    c = []
+    for h in sorted(L, key=lambda h: h["t"]):
+        if h.get("y") == "SEC" or not any(x["s"] == h["s"] and x["m"] == h["m"] and ayni_olay(x, h, h["s"], adlar.get(h["m"], {}).get(h["s"], h["s"])) for x in c):
+            c.append(h)
+    kalan = {id(h) for h in c}
+    return [h for h in L if id(h) in kalan]
+
+
 def _imza(b, sem, ad):
     k = kucuk(b)
     for x in (kucuk(ad), kucuk(sem)):
@@ -108,9 +125,11 @@ def sec(L, sem, ad, pz, bas, an):
     L = sorted((h for h in L if h["t"] <= an), key=lambda h: h["t"])
     sebep, elenen, yeni = "", None, [h for h in L if h["t"] >= bas]
     for h in reversed(yeni):
-        ok, n = degerlendir(h, sem, ad, pz)
+        # Küçük kaynak alım sebebi olamaz; yine de aşağıda olayın daha önce duyulup duyulmadığını gösterir
+        ok, n = degerlendir(h, sem, ad, pz) if kaynak.guvenilir(h) else (False, KUCUK)
         if not ok:
-            sebep, elenen = sebep or n, elenen or h
+            if not elenen or sebep == KUCUK:
+                sebep, elenen = n, h
             continue
         if pz != "abd":
             # zincirleme eşleşme: kopyanın kopyası da aynı olaydır
@@ -122,6 +141,6 @@ def sec(L, sem, ad, pz, bas, an):
             if h["t"] < bas:
                 sebep, elenen = "eski haberin tekrarı", olay[0]
                 continue
-            h = next(x for x in sorted(olay, key=lambda x: x["t"]) if degerlendir(x, sem, ad, pz)[0])
+            h = next(x for x in sorted(olay, key=lambda x: x["t"]) if kaynak.guvenilir(x) and degerlendir(x, sem, ad, pz)[0])
         return h, "", None
     return None, sebep, elenen
