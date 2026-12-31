@@ -7,7 +7,7 @@
     "Enerji": ["XOM","CVX","COP","SLB","EOG","MPC","PSX","VLO","OXY","WMB","KMI","OKE","HAL","BKR","DVN","FANG","APA","EQT","TRGP","LNG"],
     "Finans": ["JPM","BAC","WFC","GS","MS","C","V","MA","AXP","BLK","SCHW","PYPL","COF","USB","PNC","COIN","HOOD","SOFI","MET","AIG"],
     "Sanayi": ["GE","CAT","BA","HON","UNP","RTX","LMT","DE","UPS","FDX","ETN","GEV","MMM","EMR","NOC","GD","CSX","DAL","UAL","UBER"],
-    "İletişim": ["GOOGL","META","NFLX","DIS","CMCSA","T","VZ","TMUS","FOXA","TTWO","WBD","SPOT","PINS","SNAP","ROKU","CHTR","LYV","RDDT"],
+    "İletişim": ["GOOGL","META","NFLX","DIS","CMCSA","T","VZ","TMUS","FOXA","TTWO","SPOT","PINS","SNAP","CHTR","LYV","RDDT"],
     "Zorunlu Tüketim": ["WMT","COST","PG","KO","PEP","PM","MO","MDLZ","CL","TGT","KR","GIS","KHC","STZ","EL","KMB","SYY","DG","DLTR","MNST"],
     "İsteğe Bağlı Tüketim": ["AMZN","TSLA","HD","MCD","NKE","SBUX","LOW","BKNG","TJX","F","GM","ABNB","CMG","MAR","LULU","DKNG","RIVN","EBAY","ROST","CCL"],
     "Hammadde": ["LIN","FCX","NEM","SHW","NUE","APD","ECL","DOW","CF","MOS","ALB","CLF","STLD","VMC","MLM","LYB","AA","PPG","IP"],
