@@ -1,0 +1,16 @@
+name: Çeviri denemesi
+on:
+  push:
+    branches: [ceviri-dene]
+permissions:
+  contents: read
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          nproc; free -g; df -h .; lscpu | grep -i 'model name'
+          for q in gemma-4-12B-it-GGUF translategemma-12b gemma-4-E4B-it-GGUF gemma-4-26B-A4B-it-GGUF; do curl -s "https://huggingface.co/api/models?search=$q&sort=downloads&direction=-1&limit=6" | jq -r '.[]|"\(.id) \(.downloads) \(.tags|map(select(startswith("license")))|join(","))"'; done
+          for r in ggml-org/gemma-4-12B-it-GGUF bartowski/gemma-4-12B-it-GGUF unsloth/gemma-4-26B-A4B-it-GGUF ggml-org/gemma-4-E4B-it-GGUF; do echo "== $r"; curl -s "https://huggingface.co/api/models/$r/tree/main" | jq -r '.[]|"\(.path) \(.size/1e9)"' | grep -i gguf; done
+          curl -s https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | jq -r '.tag_name,(.assets[].name|select(test("ubuntu.*x64")))'
