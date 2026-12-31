@@ -17,7 +17,7 @@ import json
 import os
 import statistics as st
 
-from . import gunhaber, haber, haber_suzgec, piyasa as p
+from . import gunhaber, haber, haber_suzgec, piyasa as p, seviye
 from .veri import ayristir, indir
 
 SAAT, ATR_KAT, GUN, ILK, SAKLA = 3600, 2.5, 20, 3, 100
@@ -30,7 +30,8 @@ BOLGE = {"abd": p.NY, "bist": p.TR, "kripto": dt.timezone.utc}
 # dolar karşılığı, risk sınırlarıyla: arastirma/denetim/sinir.py (29.12.2026). sp: aynı dönemde S&P 500 fonu
 GECMIS = {"son": 291, "islem": 104, "kazanan": 46, "dusus": 27, "gun60": [-10, 0, 15], "gun60_art": 46, "deneme": 59, "sp": 394, "sp_dusus": 14}
 
-# Günlük al-sat (kullanıcı istedi, 29.12.2026): aynı alış işareti, piyasa başına günde en çok 1 işlem, stop 1 günlük hareket, aynı gün satış.
+# Günlük al-sat (kullanıcı istedi, 29.12.2026): aynı alış işareti, piyasa başına günde en çok 1 işlem, aynı gün satış.
+# TP ve SL'yi sistem alış anında saatlik mumlardan kendisi koyar (kullanıcı istedi, 31.12.2026): ta/seviye.py. Öncesinde stop 1 günlük hareketti, TP yoktu.
 # ABD yok: Midas'ta emir başına 1,50 $ komisyon küçük kasada her kazancı siler. Geçmişi: arastirma/denetim/gunluk.py
 GUN_SAT = {"bist": (17, 30), "kripto": (23, 0)}   # İstanbul saati
 GUN_KALAN = 2 * SAAT
@@ -39,8 +40,8 @@ ADAY = (("bist", 705, 930), ("kripto", 1140, 1260))
 # Kullanıcı kabul etti (31.12.2026): BIST'te o gün %5 ve üstü yükselmiş hisse alınmaz; akşam yalnızca o gün artıda olan coin seçilir.
 # Kanıt: arastirma/izleme/bulgular.md
 YUKSELMIS = 0.05
-GECMIS_G = {"son": 124, "islem": 758, "kazanan": 40, "dusus": 82, "ort": -0.20, "masrafsiz": 462, "gun60": [-24, -9, 17], "gun60_art": 28, "deneme": 94,
-            "isaret": {"n": 460, "ort": -0.15}, "aday": {"n": 301, "ort": -0.28}}   # arastirma/izleme/son.py; sınırlar aynı veride bulundu, iyimser
+GECMIS_G = {"son": 143, "islem": 759, "kazanan": 40, "dusus": 80, "ort": -0.17, "masrafsiz": 537, "gun60": [-21, -8, 20], "gun60_art": 32, "deneme": 114,
+            "isaret": {"n": 460, "ort": -0.12}, "aday": {"n": 302, "ort": -0.23}}   # arastirma/seviye/sonuc.txt (grafikten TP/SL); alış sınırları aynı veride bulundu, iyimser
 
 
 def gunler(mumlar, pz):
@@ -309,8 +310,10 @@ def ilerlet_gun(x, mumlar, kur, simdi):
         if onc and not gunici_uygun(pz, d[0] / onc - 1):   # veri gecikirken yükseldi
             x["iptal"] = "yükselmiş"
             return
-        x.update(g=d[0], gt=int(d[1]), st=d[0] * (1 - x["atr"]), kg=kur(d[1]))
-    st = x["st"]
+        x.update(g=d[0], gt=int(d[1]), kg=kur(d[1]))
+        L = [(m["t"], m["h"], m["l"]) for m in mumlar if m["t"] + SAAT <= x["gt"]]   # yalnızca alıştan önce kapanan mumlar
+        x.update(seviye.seviye(L, x["g"], x["atr"], onc * (1 + TAVAN - 0.002) if onc else None))
+    st, tp = x["st"], x.get("tp")   # 31.12.2026 öncesi işlemlerde tp yoktur
     for m in mumlar:
         if m["t"] < x["gt"] or m["t"] >= sat:
             continue
@@ -320,10 +323,16 @@ def ilerlet_gun(x, mumlar, kur, simdi):
                 continue
             x["c"] = {"t": int(min(m["t"] + SAAT, simdi, sat)), "f": min(st, m["o"]), "n": "zarar noktası", "k": kur(m["t"])}
             return
+        if tp and m["h"] >= tp:   # aynı mumda ikisi de görüldüyse yukarıda stop sayıldı
+            x["c"] = {"t": int(min(m["t"] + SAAT, simdi, sat)), "f": max(tp, m["o"]), "n": "kâr noktası", "k": kur(m["t"])}
+            return
     x["son"], x["sont"] = a["c"], int(min(a["t"] + SAAT, simdi))
     if simdi < sat:
-        if a["t"] <= x["gt"] and simdi > x["gt"] and a["t"] + SAAT > simdi and a["c"] <= st:   # alışın saati henüz bitmedi
-            x["c"] = {"t": int(simdi), "f": a["c"], "n": "zarar noktası", "k": kur(simdi)}
+        if a["t"] <= x["gt"] and simdi > x["gt"] and a["t"] + SAAT > simdi:   # alışın saati henüz bitmedi: son fiyata bakılır
+            if a["c"] <= st:
+                x["c"] = {"t": int(simdi), "f": a["c"], "n": "zarar noktası", "k": kur(simdi)}
+            elif tp and a["c"] >= tp:
+                x["c"] = {"t": int(simdi), "f": tp, "n": "kâr noktası", "k": kur(simdi)}
         return
     x_c = gun_cikis(x, mumlar, simdi)
     if x_c:
@@ -544,7 +553,7 @@ def calistir(listeler, klasor, cikti, simdi, getir=indir, bellek=None, adlar=Non
         m = V.get((x["m"], x["s"]))
         if "g" in x and m and x["t"] > simdi - 35 * 86400:
             y["h"] = [[int(b["t"])] + [float("%.6g" % b[a]) for a in "hclo"] for b in m if x["gt"] <= b["t"] < x["sat"]]
-            if x.get("c", {}).get("n") == "zarar noktası":   # kişi kendi stopunu daha aşağı koyduysa gün sonu fiyatı gerekir
+            if x.get("c", {}).get("n") in ("zarar noktası", "kâr noktası"):   # kişi TP ya da SL'yi elle değiştirdiyse gün sonu fiyatı gerekir
                 z = gun_cikis(x, m, simdi) if simdi >= x["sat"] else None
                 if z:
                     y["z"] = dict(z, k=kur(x["m"])(z["t"]))
