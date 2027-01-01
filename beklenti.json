@@ -1,6 +1,6 @@
 {
  "arastirma": "2027-01-01",
- "an": 1798800758,
+ "an": 1798804356,
  "ozet": {
   "abd": "Borsa bugün kapalı, pazartesi açılacak. Yılın son günü S&P 500 %0,9 düştü: İran gerginliğiyle petrol %7 arttı, tahvil faizleri yükseldi. Sıradaki büyük veri 8 Ocak istihdam raporu.",
   "bist": "Borsa bugün kapalı, pazartesi açılacak. BIST 100 yılı %2,1 yükselişle 11.762 puanda bitirdi. Pazartesi 10:00'da Türkiye enflasyonu açıklanacak.",
@@ -222,30 +222,30 @@
       "taban": 49,
       "yukari": [
        [
-        50446.37,
+        50417.17,
         2.0,
         23
        ],
        [
-        51528.02,
+        51498.2,
         4.18,
         9
        ]
       ],
       "asagi": [
        [
-        48842.14,
+        48813.86,
         -1.25,
         28
        ],
        [
-        46634.02,
+        46607.02,
         -5.71,
         9
        ]
       ],
       "kat": 1.32,
-      "son": 49459.14,
+      "son": 49430.51,
       "tarih": "2026-12-31",
       "ad": "Bitcoin",
       "egilim": [
@@ -259,30 +259,30 @@
       "taban": 50,
       "yukari": [
        [
-        1638.61,
+        1636.33,
         1.48,
         23
        ],
        [
-        1680.24,
+        1677.9,
         4.06,
         9
        ]
       ],
       "asagi": [
        [
-        1591.18,
+        1588.97,
         -1.46,
         28
        ],
        [
-        1518.25,
+        1516.13,
         -5.97,
         9
        ]
       ],
       "kat": 0.98,
-      "son": 1614.7,
+      "son": 1612.45,
       "tarih": "2026-12-31",
       "ad": "Ethereum",
       "egilim": [
@@ -425,30 +425,30 @@
       "taban": 49,
       "yukari": [
        [
-        50539.19,
+        50509.93,
         2.18,
         26
        ],
        [
-        52652.12,
+        52621.64,
         6.46,
         9
        ]
       ],
       "asagi": [
        [
-        48984.2,
+        48955.84,
         -0.96,
         26
        ],
        [
-        47790.6,
+        47762.93,
         -3.37,
         9
        ]
       ],
       "kat": 1.46,
-      "son": 49459.14,
+      "son": 49430.51,
       "tarih": "2026-12-31",
       "ad": "Bitcoin",
       "egilim": [
@@ -462,30 +462,30 @@
       "taban": 50,
       "yukari": [
        [
-        1666.92,
+        1664.6,
         3.23,
         26
        ],
        [
-        1723.15,
+        1720.75,
         6.72,
         9
        ]
       ],
       "asagi": [
        [
-        1596.76,
+        1594.53,
         -1.11,
         26
        ],
        [
-        1552.8,
+        1550.64,
         -3.83,
         9
        ]
       ],
       "kat": 1.37,
-      "son": 1614.7,
+      "son": 1612.45,
       "tarih": "2026-12-31",
       "ad": "Ethereum",
       "egilim": [
