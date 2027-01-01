@@ -1,10 +1,10 @@
 {
- "arastirma": "2026-12-31",
- "an": 1798750346,
+ "arastirma": "2027-01-01",
+ "an": 1798786656,
  "ozet": {
-  "abd": "Fed tutanakları dün artışın süreceğini gösterdi, S&P 500 %0,8 düştü. Bugün yalnızca 16:30'da işsizlik başvuruları var. Yarın borsa kapalı.",
-  "bist": "Bugün büyük bir veri yok, borsa tam gün açık. Yarın kapalı. Pazartesi 10:00'da Türkiye enflasyonu açıklanacak.",
-  "kripto": "Fed tutanakları sertti ama Bitcoin beklediğimizin tersine yükseldi ve 51 bin doları geçti. Bugün büyük bir veri yok; yılbaşında işlem az, fiyat sert oynayabilir."
+  "abd": "Borsa bugün kapalı, pazartesi açılacak. Yılın son günü S&P 500 %0,9 düştü: İran gerginliğiyle petrol %7 arttı, tahvil faizleri yükseldi. Sıradaki büyük veri 8 Ocak istihdam raporu.",
+  "bist": "Borsa bugün kapalı, pazartesi açılacak. BIST 100 yılı %2,1 yükselişle 11.762 puanda bitirdi. Pazartesi 10:00'da Türkiye enflasyonu açıklanacak.",
+  "kripto": "Bitcoin dün 51 bin doları gördü, sonra 50 bin doların altına indi. İran gerginliği ve yükselen tahvil faizleri baskı yaptı. Bugün büyük bir veri yok, tatilde işlem az olabilir."
  },
  "olaylar": [
   {
@@ -61,19 +61,19 @@
       "taban": 55,
       "yukari": [
        [
-        11885.56,
+        11885.57,
         1.05,
         24
        ],
        [
-        12040.89,
+        12040.9,
         2.37,
         7
        ]
       ],
       "asagi": [
        [
-        11637.22,
+        11637.23,
         -1.06,
         26
        ],
@@ -84,7 +84,7 @@
        ]
       ],
       "kat": 1.26,
-      "son": 11762.39,
+      "son": 11762.4,
       "tarih": "2026-12-31",
       "ad": "BIST 100",
       "egilim": [
@@ -102,21 +102,21 @@
     "abd",
     "kripto"
    ],
-   "beklenti": "Kasımda 6 bin kişi işini kaybetmişti. Büyük kaynaklarda ortak tahmin henüz yok.",
+   "beklenti": "Reuters'ın aktardığı ankette 67 bin yeni iş ve %4,1 işsizlik bekleniyor. Kasımda 6 bin kişi işini kaybetmişti.",
    "kosul": [
     {
      "yon": "asagi",
-     "metin": "İstihdam artışı 100 binin çok üstünde gelirse",
-     "neden": "Ocak faiz artışı kesinleşir; faiz korkusu hisse ve kriptoyu baskılayabilir."
+     "metin": "Yeni iş sayısı 67 binin çok üstünde gelirse",
+     "neden": "Ocak faiz artışı daha da kesinleşir; faiz korkusu hisse ve kriptoyu baskılayabilir."
     },
     {
      "yon": "yukari",
-     "metin": "İkinci kez iş kaybı gelirse",
+     "metin": "Yeniden iş kaybı gelirse",
      "neden": "Faiz artışı ertelenebilir. Ama durgunluk korkusu öne çıkarsa yön tersine döner."
     },
     {
      "yon": "sakin",
-     "metin": "0 ile 100 bin arasında gelirse",
+     "metin": "67 bine yakın gelirse",
      "neden": "Gözler 13 Ocak enflasyonuna çevrilir."
     }
    ],
@@ -126,15 +126,15 @@
      "link": "https://www.bls.gov/schedule/2027/home.htm"
     },
     {
-     "ad": "CNBC-e, Fed tutanakları",
-     "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPYjdYZWF4Rm85QThtN0NfQm5Ec21ERFlhWUh2d2ZzZWU4S1NrekQwYkRqUEVjUnI5VUEwc0otblhnYjBsajBWb1VQNGpPNm55MmF5bS1BOVZBX1ZXeXhpdDIwMjNfbXhPY09pSGotQVFwaTUzNEY1RlZBR3ZXNi1GWUFSN1J3dmo3UHB3Z1gzdGI3Qk1IUFJUenNIekVGUU1aY1Q4cTBDX0hwdmtjaC1XcUhhaXp0Zw"
+     "ad": "Reuters",
+     "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPMmpyeWYySHl6UF9hNk5WZ2NZRktPLUtuQTZ0R0wycmxMSFY1c25KNmctUkFwMnE3eFBVd1pLQ1czZURyaDFsQWNWendEY19ndHRGVmh0THBSaDBYMmhQTjEzalVRaDZCUUI3YU8xcmZ0QVV3dkdWQ2V1RUZiNEZ3RFhBZ05ZejJrTVY4U3VDMmpaT1Jnd0dWNnNGX3lMdGFneWZmdUdpcVRLSkdrMndXeGJkTQ?oc=5"
     }
    ],
-   "dayanak": "Ortak tahmin oluşmadığı için ihtimal vermiyoruz.",
+   "dayanak": "Ortak tahmin var, ama geçmiş aylarda tahminden ne kadar sapıldığını gösteren listeyi bulamadık. Bu yüzden ihtimal vermiyoruz.",
    "nedenler": [
-    "Kasımda beklenen 90 bin artış yerine 6 bin iş kaybı geldi, bu yüzden belirsizlik yüksek.",
-    "Dünkü Fed tutanakları artışın süreceğini gösterdi. Güçlü veri ocak artışını destekler, zayıf veri marta kaydırabilir.",
-    "Karşı görüş: Önceki iki ayın rakamı toplam 78 bin düşürülmüştü. Yeni bir düzeltme, iyi görünen rakamı gölgeleyebilir."
+    "Kasımda 6 bin iş kaybı geldi. Yatırımcılar bunun tek seferlik mi yoksa kötüleşmenin başı mı olduğunu anlamaya çalışıyor.",
+    "Yatırımcılar ocakta bir faiz artışı, mart ya da nisanda bir tane daha bekliyor.",
+    "Karşı görüş: Ocak artışı zaten büyük ölçüde beklendiği için güçlü bir rakamın etkisi küçük kalabilir."
    ],
    "nedir": "ABD'de geçen ay kaç kişinin işe girdiğini gösterir.",
    "t": 1799415000,
@@ -146,31 +146,31 @@
       "taban": 53,
       "yukari": [
        [
-        739.43,
-        1.35,
+        733.24,
+        1.36,
         28
        ],
        [
-        743.98,
-        1.97,
+        737.79,
+        1.99,
         9
        ]
       ],
       "asagi": [
        [
-        720.33,
-        -1.27,
+        714.13,
+        -1.28,
         23
        ],
        [
-        712.13,
-        -2.4,
+        705.92,
+        -2.42,
         9
        ]
       ],
       "kat": 1.63,
-      "son": 729.61,
-      "tarih": "2026-12-30",
+      "son": 723.41,
+      "tarih": "2026-12-31",
       "ad": "S&P 500 fonu",
       "egilim": [
        "yok",
@@ -183,31 +183,31 @@
       "taban": 54,
       "yukari": [
        [
-        679.74,
-        1.51,
+        672.59,
+        1.52,
         30
        ],
        [
-        688.82,
-        2.87,
+        681.65,
+        2.89,
         11
        ]
       ],
       "asagi": [
        [
-        656.3,
-        -1.99,
+        649.24,
+        -2.0,
         21
        ],
        [
-        643.21,
-        -3.95,
+        636.19,
+        -3.97,
         6
        ]
       ],
       "kat": 1.62,
-      "son": 669.63,
-      "tarih": "2026-12-30",
+      "son": 662.52,
+      "tarih": "2026-12-31",
       "ad": "Nasdaq 100 fonu",
       "egilim": [
        "yok",
@@ -222,30 +222,30 @@
       "taban": 49,
       "yukari": [
        [
-        50068.52,
+        50306.23,
         1.98,
         23
        ],
        [
-        51133.53,
+        51376.3,
         4.15,
         9
        ]
       ],
       "asagi": [
        [
-        48488.63,
+        48718.85,
         -1.24,
         28
        ],
        [
-        46313.36,
+        46533.25,
         -5.67,
         9
        ]
       ],
       "kat": 1.31,
-      "son": 49096.32,
+      "son": 49329.42,
       "tarih": "2026-12-30",
       "ad": "Bitcoin",
       "egilim": [
@@ -259,30 +259,30 @@
       "taban": 50,
       "yukari": [
        [
-        1604.82,
+        1624.53,
         1.48,
         23
        ],
        [
-        1645.61,
+        1665.82,
         4.06,
         9
        ]
       ],
       "asagi": [
        [
-        1558.36,
+        1577.5,
         -1.46,
         28
        ],
        [
-        1486.91,
+        1505.17,
         -5.98,
         9
        ]
       ],
       "kat": 0.98,
-      "son": 1581.4,
+      "son": 1600.82,
       "tarih": "2026-12-30",
       "ad": "Ethereum",
       "egilim": [
@@ -300,7 +300,7 @@
     "abd",
     "kripto"
    ],
-   "beklenti": "Ortak tahmin için erken; açıklamaya yaklaşınca eklenecek.",
+   "beklenti": "Büyük kaynaklarda ortak tahmin henüz yok; açıklamaya yaklaşınca eklenecek.",
    "kosul": [
     {
      "yon": "yukari",
@@ -326,13 +326,17 @@
     {
      "ad": "CNBC-e, Fed tutanakları",
      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPYjdYZWF4Rm85QThtN0NfQm5Ec21ERFlhWUh2d2ZzZWU4S1NrekQwYkRqUEVjUnI5VUEwc0otblhnYjBsajBWb1VQNGpPNm55MmF5bS1BOVZBX1ZXeXhpdDIwMjNfbXhPY09pSGotQVFwaTUzNEY1RlZBR3ZXNi1GWUFSN1J3dmo3UHB3Z1gzdGI3Qk1IUFJUenNIekVGUU1aY1Q4cTBDX0hwdmtjaC1XcUhhaXp0Zw"
+    },
+    {
+     "ad": "Reuters, petrol",
+     "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNMkF0elRIakw4V0NmeFFla2VLbmR5REJwSEl5RTVkem9jTDZvRUxRMUJaczZwNlE5TWhFUUFoNXpKam1hczNZQTlpS1JLWmg2NGgyU1JIcXUwRjJMeWNxTUN0bU5ld09UcERENTFmanNiRGM2TVljcTZCZ0cwUER3Y3h1SWFyOXRlYmlZclRxQUlSZC1jZks1NEJDQmU3dGdTNXBFb29ORUdaVmpjZGQxNDFKSQ?oc=5"
     }
    ],
    "dayanak": "Ortak tahmin henüz olmadığı için ihtimal vermiyoruz.",
    "nedenler": [
     "Kasımda çekirdek PCE enflasyonu yıllık %3,4 oldu; Fed'in yıl sonu tahmini %3,3 idi.",
     "Fed tutanaklarında üyelerin çoğu enflasyondaki düşüşün durduğunu söyledi.",
-    "27 Ocak Fed kararından önceki son büyük enflasyon verisi.",
+    "Petrol dün %7 arttı. Aralık rakamına girmez, ama sonraki aylarda enflasyonu yükseltebilir.",
     "Karşı görüş: Artış büyük ölçüde beklendiği için yüksek bir rakamın etkisi küçük kalabilir."
    ],
    "nedir": "ABD'de fiyatların ne kadar arttığını gösterir.",
@@ -345,31 +349,31 @@
       "taban": 53,
       "yukari": [
        [
-        738.58,
-        1.23,
+        732.39,
+        1.24,
         30
        ],
        [
-        744.8,
-        2.08,
+        738.62,
+        2.1,
         9
        ]
       ],
       "asagi": [
        [
-        725.7,
+        719.49,
         -0.54,
         21
        ],
        [
-        712.8,
-        -2.3,
+        706.59,
+        -2.33,
         6
        ]
       ],
-      "kat": 1.14,
-      "son": 729.61,
-      "tarih": "2026-12-30",
+      "kat": 1.13,
+      "son": 723.41,
+      "tarih": "2026-12-31",
       "ad": "S&P 500 fonu",
       "egilim": [
        "yok",
@@ -379,34 +383,34 @@
      {
       "n": 47,
       "artan": 31,
-      "taban": 54,
+      "taban": 53,
       "yukari": [
        [
-        680.14,
-        1.57,
+        672.99,
+        1.58,
         34
        ],
        [
-        688.53,
-        2.82,
+        681.36,
+        2.84,
         11
        ]
       ],
       "asagi": [
        [
-        660.12,
-        -1.42,
+        653.04,
+        -1.43,
         17
        ],
        [
-        651.51,
-        -2.71,
+        644.47,
+        -2.72,
         6
        ]
       ],
       "kat": 1.35,
-      "son": 669.63,
-      "tarih": "2026-12-30",
+      "son": 662.52,
+      "tarih": "2026-12-31",
       "ad": "Nasdaq 100 fonu",
       "egilim": [
        "yukari",
@@ -421,30 +425,30 @@
       "taban": 49,
       "yukari": [
        [
-        50159.91,
+        50398.06,
         2.17,
         26
        ],
        [
-        52240.14,
+        52488.17,
         6.4,
         9
        ]
       ],
       "asagi": [
        [
-        48628.56,
+        48859.44,
         -0.95,
         26
        ],
        [
-        47452.84,
+        47678.13,
         -3.35,
         9
        ]
       ],
-      "kat": 1.45,
-      "son": 49096.32,
+      "kat": 1.46,
+      "son": 49329.42,
       "tarih": "2026-12-30",
       "ad": "Bitcoin",
       "egilim": [
@@ -458,30 +462,30 @@
       "taban": 50,
       "yukari": [
        [
-        1632.56,
+        1652.61,
         3.24,
         26
        ],
        [
-        1687.65,
+        1708.38,
         6.72,
         9
        ]
       ],
       "asagi": [
        [
-        1563.82,
+        1583.03,
         -1.11,
         26
        ],
        [
-        1520.76,
+        1539.43,
         -3.83,
         9
        ]
       ],
       "kat": 1.37,
-      "son": 1581.4,
+      "son": 1600.82,
       "tarih": "2026-12-30",
       "ad": "Ethereum",
       "egilim": [
@@ -498,7 +502,7 @@
    "piyasa": [
     "bist"
    ],
-   "beklenti": "Politika faizi %36. Ocak için beklenti toplantı yaklaşınca eklenecek.",
+   "beklenti": "Politika faizi %36. Ekonomim yazarı Alaattin Aktaş mart ayından önce indirim beklemiyor. Büyük kaynaklarda ocak anketi henüz yok.",
    "kosul": [
     {
      "yon": "yukari",
@@ -520,11 +524,16 @@
     {
      "ad": "Cumhuriyet",
      "link": "https://www.cumhuriyet.com.tr/ekonomi/merkez-bankasi-2027-faiz-takvimi-belli-oldu-iste-toplanti-tarihleri-2563787"
+    },
+    {
+     "ad": "Ekonomim",
+     "link": "https://www.ekonomim.com/ekonomi/alaattin-aktastan-2027-faiz-tahmini-merkez-bankasi-bu-tarihi-bekleyecektir-haberi-937490"
     }
    ],
    "dayanak": "Ocak toplantısı için anket henüz yok, ihtimal vermiyoruz.",
    "nedenler": [
-    "4 Ocak enflasyonu bu kararın ana belirleyicisi olur."
+    "4 Ocak enflasyonu bu kararın ana belirleyicisi olur.",
+    "Karşı görüş: Aralık enflasyonu çok düşük gelirse indirim beklentisi öne çekilebilir."
    ],
    "nedir": "Türkiye Merkez Bankası'nın faiz kararı.",
    "t": 1800529200,
@@ -536,30 +545,30 @@
       "taban": 54,
       "yukari": [
        [
-        11886.0,
+        11886.01,
         1.05,
         31
        ],
        [
-        12074.55,
+        12074.57,
         2.65,
         11
        ]
       ],
       "asagi": [
        [
-        11642.86,
+        11642.87,
         -1.02,
         20
        ],
        [
-        11601.7,
+        11601.71,
         -1.37,
         6
        ]
       ],
       "kat": 1.21,
-      "son": 11762.39,
+      "son": 11762.4,
       "tarih": "2026-12-31",
       "ad": "BIST 100",
       "egilim": [
@@ -573,12 +582,28 @@
  ],
  "sirket": [
   {
-   "piyasa": "bist",
-   "s": "EUPWR",
+   "piyasa": "abd",
+   "s": "FCX",
    "yon": "yukari",
-   "metin": "İştiraki 1,66 milyar TL'lik TEİAŞ ihalesinde ilk sırada yer aldı.",
-   "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQWjZ2a1NqbkNxcEh0QmNMRFA1eHllWDNxY1E1dGxkRVFLM1oxcXQzUkdyYnN4UU12Q3MxczB6UUhVOVlPeWp6LW85U0k1ZE8zOWdTS19KMW04am1hV3BGOFlXZnlpck43aHE5anNxQWZRUlMwbmFZQlo1VzlxbEc3WUJSWDh0MWRrTUhNSVZuX01RZ3BjOHhyM3o3cmg5WEl1LWVFV2ZuTDhvNDlaQllKMEJBTldhUFlFMWprUm1ieG9IMXBsYS1PZE1nVWhUQTdKa2ZNNzV0bFA0alFXQ1hCWEp3YW9fY0NFUWNxeDVQSQ",
-   "ad": "Foreks.com"
+   "metin": "ABD rafine bakır ithalatına %15 vergi koydu, bakır fiyatı sert yükseldi.",
+   "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFAyblBzTS1ycnBSUHFMZ3g4aXBLS2NySU4xeW4xbHZMOGtaSW5DUk1OdkVUeGZINzVPN1hta0NYbm45Z3lqUDdWX2kxQ3g4UFBSeUNzOG9UVWRsUkt5Rnoyam5CSkhjM1ZaNVdVeDVxaWLSAXZBVV95cUxOWmdpdXdCZmVCZUJSam1wRWhyam84U3N3eDNxT0plbG9qZmwzRTZScTFxWHN3dENEX2hzTXdKSy1SLTdTMUVwaWJKY2MwMFhVWmNUQWI0anhjWFY4eHJIekhYY2dpcndwUjhGM3N4Zko5OXBFOFZR?oc=5",
+   "ad": "CNBC"
+  },
+  {
+   "piyasa": "abd",
+   "s": "XOM",
+   "yon": "yukari",
+   "metin": "ABD'nin İran'ı yeniden vurabileceği haberleriyle petrol %7 arttı.",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNMkF0elRIakw4V0NmeFFla2VLbmR5REJwSEl5RTVkem9jTDZvRUxRMUJaczZwNlE5TWhFUUFoNXpKam1hczNZQTlpS1JLWmg2NGgyU1JIcXUwRjJMeWNxTUN0bU5ld09UcERENTFmanNiRGM2TVljcTZCZ0cwUER3Y3h1SWFyOXRlYmlZclRxQUlSZC1jZks1NEJDQmU3dGdTNXBFb29ORUdaVmpjZGQxNDFKSQ?oc=5",
+   "ad": "Reuters"
+  },
+  {
+   "piyasa": "kripto",
+   "s": "BTC",
+   "yon": "asagi",
+   "metin": "Tahvil faizlerindeki sert yükseliş ve İran gerginliği Bitcoin'i düşürdü.",
+   "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPZUJKTk9wczBDM2c2Q1hZWlF3VDBiOElaOVR0NEVwUGlkaGcyWVVpQzR2ZFVSUnVzeHJlMk5xNzFFUzdYTDcwTElFRENXNkVDa3RlT3M0aldZNGR6bGtkRHBnNjd0V05pWEt2YU9iMG1nYUFzV2RPR3VlRkIyNExEVHU5elVTZmR3cEZmdHY2NFZIcmdlQWFoWFV6YVlYazAwTUVIeE8tXzhGUGF2RTlTbWwwT2xjRzBrQWpJYWQzczJsNHAyUGo3RXFqLTZFeFNybDZsWUZlYXRzOXBLa0tWaVNZRWREZw?oc=5",
+   "ad": "CoinDesk"
   },
   {
    "piyasa": "bist",
@@ -587,13 +612,6 @@
    "metin": "Beş sözleşmesi feshedildi; 8,3 milyar TL'lik finansal fark için suistimal incelemesi başladı.",
    "link": "https://news.google.com/rss/articles/CBMipAJBVV95cUxQZVQ4c1JPaGo4dXBnNEwwTDdabHVHSTR4VlJMSXBObWU4aUIzdEk3dU51b1U5bzB4N2xYMm9MeC1zZkRoRlVnblZDTUZ1R0o0aFNhbENMOTRTZ0FXRXVVQ2c5R1RvU0lnWHhIbk41Wk5rRmdZRmRqTlNDbk5tLVpTbEdBajFaYWFpbnE4NmdZYzkzUDZZbko1S19mLTNKQ2dMaWM2MkVNMDR0QUxubWpCNWN3WHJDQ01STHpCSElrMEpzWEhVX0ZGbHpBLU10c2swWmdTWm1VQUdvLWxMc1loME1kLTA5MGNLZmJnR0hfOUNRdDFzSnY1TmVOaGxlOUNOSjQ0X241Y2VvSnliYW9GeGoxeGotb2dTRFlYZlFlSkNxV0Iz",
    "ad": "Foreks.com"
-  },
-  {
-   "piyasa": "kripto",
-   "s": "TAO",
-   "yon": "asagi",
-   "metin": "Yaklaşık 36 milyon dolarlık TAO çalındı; kurucu ortak zararı karşılayacağını söyledi.",
-   "link": "https://www.coindesk.com/tech/2026/12/30/bittensor-founder-pledges-to-repay-users-after-reported-usd36-million-tao-hack"
   }
  ],
  "sorun": []

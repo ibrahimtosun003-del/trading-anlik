@@ -12,6 +12,15 @@
   "BTC": {
    "gun": [
     [
+     "2026-12-31",
+     -3.25,
+     "guncelleme",
+     2,
+     "'Rough consensus' in sight as Bitcoin developers update initial Waystone quantum upgrade proposal",
+     "CoinDesk",
+     "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNREg5U0RicnVCeFl3UXZ2dFFMMjdpZFBzaWlpUXM4QzU5bXlveVpKRkJNMHhzMllZM012NUZRVEJ2YVBfMWJrZ1JRbk4zX2FYb2JxeEY3RS1jTXZYc2ZWcDNvMmNqZjE0emhYQ3NPWFBSSm1nZTcweDFHVUpsQnFpdFFtX2t1QVRlTXVhTXJLS2dQY2ZTWjJxY25HQjRSQVdON2ZtOW5ZQ1pHdDJra3BOeW8yUHc5TEZSUVBuTnRLdktUdWNpdjUyZUlSTGladnc1dDZSLWFn"
+    ],
+    [
      "2026-12-28",
      0.4,
      "guncelleme",
@@ -1034,11 +1043,11 @@
     [
      "2026-12-30",
      -2.08,
-     "etf",
-     1,
-     "21Shares Is Closing Its Dogecoin, Ethereum and Solana ETFs",
-     "Decrypt",
-     "https://news.google.com/rss/articles/CBMifEFVX3lxTE5wRW9iX3RnLXJjNjBSU0U1M2p2eVhtX0tTMHBGSEVabVY1ZG4zS25uVUV3d3duYzZlemNBY2pIU2YwU252c0E4M29jNjc4b1pBbUVRSmZ6c0l1U05HTl9XZkwwQkRxU3o5X3VkRVp6OUZfem5wLTIwbGJ5VEo"
+     "guvenlik",
+     2,
+     "Coinbase says Solana deposit bug behind $87.5 million hack of corporate funds",
+     "CoinDesk",
+     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOeUZWUlctbTdpT2lkSkVfTllLV01XbXRib09md1J4czlxd3RXaWhQLXhCaGh6QU5DTUdXVjY0WkNBMV9naDBYYllyY2tWNDJVTUtTaEhlc24yeHlqbXkyNnFCSVBYeEFsdXhReUtCNnBpQUM5b0wxR1BfSjdMUE52WF81ODlyTFNNWEwzSVJ5cGVIT05RSXRITWFjYkNySTJEcnFudEtzZ3hzOFBFbUIxY0d4VVNfZE5zU1B5Sk90T1IyUQ"
     ],
     [
      "2026-12-08",
@@ -1777,7 +1786,7 @@
    "gun": [
     [
      "2026-04-16",
-     7.74,
+     7.66,
      "guvenlik",
      1,
      "Polkadot-Ethereum Bridge Hack Losses Were 10x Worse Than Reported, Team Admits",
@@ -2307,6 +2316,15 @@
   "LDO": {
    "gun": [
     [
+     "2026-12-28",
+     -2.94,
+     "guncelleme",
+     1,
+     "ETH news: Lido pulls $400 million in ether (ETH) from Launchnodes after security scare",
+     "CoinDesk",
+     "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOdmRURkxib1JuaUNxRUZxMzQydFladFVoVjJoUEZ4b1QzT0FXdndWcGZVU1JJRW04bzViYl9OT2lXMFhOUW1vQTAzTnVWMTRGVTFaQ3Ztc2o1bHhoa251aUc3RVZkOTlhd0NqYWd4SEhlVW1URWVTbG45UkRDOFg2SDhwZmVhU3hDcDZfcnVsVlA2ckxXdGNHQWpqT1VsSHFsWHRob2pRR0JwV29XUjB4cjRTMG5CTzVfWlZiUDdHS0w"
+    ],
+    [
      "2026-12-03",
      -4.15,
      "guvenlik",
@@ -2476,7 +2494,26 @@
    "bil": null
   },
   "TAO": {
-   "gun": [],
+   "gun": [
+    [
+     "2026-12-31",
+     0.69,
+     "yonetim",
+     1,
+     "Bittensor developers failed to apply security fix before 229,000 TAO theft, foundation says",
+     "The Block",
+     "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPZHA4N0txdnBfRVQ2QVZiSFZhSWg4OE85U0FEM1h6TktVQlE0aEZDZUNjTXVHWTBFZXZBY2p3RG1wV2dlWGJSRmROWjczLUZtYTg4YUNXRHdUNmZrNDVyUVZGM0I2dWVxLXhBM3A0RUlpZkV3ZHJfQUZfejM5dVhwRURjWi01MTd2VTEyWV9sOFpYbUVpV3dTMW81OEx5bGpLNGluVHRDa1RsYkZZa09hZ3lDeFlsZTA0LVlPaDduV096NEI4dmFVX2NqZy1lVWJxbzAwOGttOG5TVmZ6TjFzTg"
+    ],
+    [
+     "2026-12-30",
+     -8.44,
+     "guvenlik",
+     1,
+     "Bittensor founder pledges to repay users after reported $36 million TAO hack",
+     "CoinDesk",
+     "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOdi1pNWc2WXlSRU9MTEs1SnpIcHBCUzktNU5KLWg5aTVySXRpNUZhTHNVbUZDUG95VHd6ckNlUnl2SmVCbVNVRHdEVWF2ZDZEWG56ZDhQX0h5X2l1d3RpS2pUOXRFbDlnejJOUUt6YktUUWNSczhOYzVtaEh2NGphU3dpRWhlSkpLT210cDZVbXFOTjFVeGJCUUF2UGNqQ0xlNHcxVld4LXg3RzRXc0FYUjNsY2YzRm1SLVQw"
+    ]
+   ],
    "bil": null
   },
   "GRT": {
@@ -2527,7 +2564,7 @@
    "gun": [
     [
      "2025-04-01",
-     -2.61,
+     -2.71,
      "guncelleme",
      1,
      "Ethereum Role-Playing Game ‘RavenQuest’ Set to Launch QUEST Token on Immutable",
@@ -2879,7 +2916,7 @@
     ],
     [
      "2025-02-07",
-     0.77,
+     0.76,
      "arz",
      1,
      "Telegram Game 'TapSwap' Dumps TON for BNB Chain Ahead of Airdrop",
